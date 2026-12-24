@@ -39,16 +39,16 @@ informative:
 
 --- abstract
 
-Many DNS resource records include a field that contains the domain
-name of a host, a service or a mailbox. Several specifications use
-the empty name, written as a single ".", to say that there is no such
-thing to name. Others give the empty name a different meaning, or do
-not say what it means.
+Many DNS resource records include a field that contains a domain name,
+such as the name of a host. Several specifications use the empty name,
+written as a single ".", to say that there is no such thing to name.
+Others give the empty name a different meaning, or do not say what it
+means.
 
-This document describes a general rule for interpreting the empty
-name in such fields, which is that nothing is designated. It lists
-existing specifications that are consistent with the rule and those
-that are exceptions to it, and gives advice to the authors of future
+This document describes a general rule for interpreting the empty name
+in such fields, which is that nothing is specified. It lists existing
+specifications that are consistent with the rule and those that are
+exceptions to it, and gives advice to the authors of future
 specifications, including those with good reason to do something
 different.
 
@@ -110,31 +110,31 @@ Empty name:
   root. It is encoded in wire format as a single octet with value
   zero, and written in presentation format as ".".
 
-Designating field:
-: A field in the RDATA of a resource record whose purpose is to
-  identify a host, a service or a mailbox using a domain name. The
-  EXCHANGE field of an MX record is an example. A field that contains
-  a domain name for some other purpose is not a designating field; see
-  {{names}}.
+Domain name field:
+: A field in the RDATA of a resource record that contains a domain name.
+  The name might be that of a host, a service or a mailbox, for example,
+  but the field can contain anything that is syntactically a domain
+  name. The EXCHANGE field of an MX record is an example.
 
 
 # The General Rule {#rule}
 
-An empty name in a designating field means that nothing is designated:
-the publisher of the record is stating that it does not identify a
-host, service or mailbox for the purpose that the field serves.
+An empty name in a domain name field means that nothing is specified:
+the publisher of the record is stating that there is no domain name to
+provide for the purpose that the field serves.
 
-This rule applies unless a specification gives the empty name some
-other meaning in a particular field.
+This rule applies unless a specification gives the empty name some other
+meaning in a particular field, or the name of the root is meaningful in
+that field in its own right, as described in {{names}}.
 
-Software that uses the value of a designating field MUST NOT treat an
-empty name in that field as the name of a host. In particular, it
-MUST NOT look up addresses for the empty name, or attempt to connect to
-any address that is found by doing so.
+Software that uses the value of a domain name field to which this rule
+applies MUST NOT treat an empty name in that field as the name of a
+host. In particular, it MUST NOT look up addresses for the empty name,
+or attempt to connect to any address that is found by doing so.
 
-The rule says only that nothing has been designated. It does not say
-why, or what the consumer of the record ought to do next. In
-particular, it does not by itself mean that:
+The rule says only that nothing has been specified. It does not say why,
+or what the consumer of the record ought to do next. In particular, it
+does not by itself mean that:
 
 * the function concerned is unavailable by any other means;
 
@@ -150,8 +150,8 @@ and some do.
 # Existing Uses Consistent with the General Rule {#consistent}
 
 The specifications in this section all use the empty name to mean that
-nothing is designated. They differ in what they expect a consumer of
-the record to do about it, as summarised in {{consistent-table}}.
+nothing is specified. They differ in what they expect a consumer of the
+record to do about it, as summarised in {{consistent-table}}.
 
 | Field                      | Meaning of the empty name                  |
 |----                        |----                                        |
@@ -160,8 +160,8 @@ the record to do about it, as summarised in {{consistent-table}}.
 | SVCB TargetName, AliasMode | The service is not available or does not exist, but this is advisory |
 | RP mbox-dname              | No mailbox is available                    |
 | RP txt-dname               | There is no associated TXT record          |
-| NS NSDNAME                 | The child zone exists, but in a different namespace |
-{: #consistent-table title="Fields in which the empty name designates nothing"}
+| NS NSDNAME                 | The child zone exists, but in a different namespace, so the nameservers for the child zone are not specified |
+{: #consistent-table title="Fields in which the empty name means that nothing is specified"}
 
 ## SRV
 
@@ -202,8 +202,8 @@ section.
 single record with an empty NSDNAME to signal that a zone cut exists,
 without identifying any nameserver for the child zone. An NS RRSet that
 also contains other records does not have that meaning. This is a good
-example of the limits of the general rule: no nameserver is
-designated, but the child zone does exist.
+example of the limits of the general rule: no nameserver is specified,
+but the child zone does exist.
 
 
 # Exceptions to the General Rule {#exceptions}
@@ -214,7 +214,7 @@ designated, but the child zone does exist.
 
 {{Section 2.5.2 of ?RFC9460}} specifies that an empty TargetName in a
 ServiceMode record stands for the owner name of the record. A host is
-designated, and the empty name is a compact way to identify it.
+specified, and the empty name is a compact way to identify it.
 
 The two modes of the same RRType therefore interpret an empty
 TargetName in different ways, and software has to examine the
@@ -230,7 +230,7 @@ experimental.
 
 ## A Field That Is Not in Use
 
-In some records another part of the RDATA indicates that a designating
+In some records another part of the RDATA indicates that a domain name
 field is not in use, and the empty name is a placeholder. A consumer
 does not need to interpret it.
 
@@ -376,9 +376,9 @@ the name of the zone itself is unchanged.
 
 ## Following the General Rule
 
-A specification that defines a designating field SHOULD consider whether
+A specification that defines a domain name field SHOULD consider whether
 it is useful for a publisher to be able to say that nothing is
-designated. If it is, the specification SHOULD use the empty name for
+specified. If it is, the specification SHOULD use the empty name for
 that purpose, and SHOULD describe:
 
 * whether the empty name is a definitive statement that a consumer has
@@ -391,7 +391,7 @@ that purpose, and SHOULD describe:
 * what it means for a record with an empty name to appear in an RRSet
   with other records, or that this is not permitted.
 
-If it is never sensible for nothing to be designated, the specification
+If it is never sensible for nothing to be specified, the specification
 SHOULD say that the empty name is not allowed, and what a consumer is to
 do if it encounters one.
 
@@ -404,7 +404,7 @@ first letters are written as character references in the markdown source
 so that they are not tagged. Please leave them untagged. -->
 
 > The FIELD field &#77;AY contain the empty name, which means that
-> \[no such host, service or mailbox is identified\]. This is consistent
+> \[no such name is specified\]. This is consistent
 > with the general rule in RFC XXXX. A client that finds an empty FIELD
 > \[does this next\].
 
@@ -417,7 +417,7 @@ or, if the empty name is not allowed:
 this document, and remove this note.}
 
 A specification SHOULD NOT use some other name to indicate that nothing
-is designated. For example, {{?RFC9432}} recommends that catalog zones
+is specified. For example, {{?RFC9432}} recommends that catalog zones
 contain an NS record with the target "invalid.". A name like that looks
 like the name of a host, and software that does not recognise it will
 try to resolve it. The empty name can be recognised without a list of
@@ -441,7 +441,7 @@ A specification that does this:
   other way, such as by using a separate field or parameter; and
 
 * SHOULD consider whether there is still a need to indicate that nothing
-  is designated, and if so how that is to be done.
+  is specified, and if so how that is to be done.
 
 The following text is suggested as a starting point:
 
@@ -466,7 +466,7 @@ that is unaware of the distinction will misinterpret one of them.
 # Operational Considerations
 
 Software that accepts, stores, serves, transfers or displays DNS data
-needs to accept the empty name in a designating field, unless the
+needs to accept the empty name in a domain name field, unless the
 specification for that field prohibits it. This includes user interfaces
 and provisioning systems, which sometimes require names to have at least
 one label or to look like host names.
@@ -485,11 +485,11 @@ updates to the servers in the apex NS RRSet. An administrator who
 replaces the name of a dedicated server with an empty MNAME could see
 those servers receive updates that they did not receive before.
 
-A designating field with an empty name can be surprising to people as
-well as to software. It is easy to misread "." as punctuation, and
-in a record with more than one such field it is easy to put it in the
-wrong one. Both of the following SOA records are syntactically valid.
-The first has an empty MNAME, and the second has an empty RNAME:
+A domain name field with an empty name can be surprising to people as
+well as to software. It is easy to misread "." as punctuation, and in a
+record with more than one such field it is easy to put it in the wrong
+one. Both of the following SOA records are syntactically valid. The
+first has an empty MNAME, and the second has an empty RNAME:
 
 ~~~
 example.org. 3600 IN SOA . hostmaster.example.org. (
@@ -502,25 +502,25 @@ example.net. 3600 IN SOA ns1.example.net. . (
 
 # Security Considerations
 
-A statement that nothing is designated can be used to deny service. An
+A statement that nothing is specified can be used to deny service. An
 attacker who can forge a response can use an empty name to convince a
-client that a service does not exist. {{Section 12 of ?RFC9460}} describes
-this attack on AliasMode records, and advises clients that might be
-subject to it to ignore them. An attacker in that position could often
-achieve a similar result by forging a negative response, or by
-designating a host that does not exist. DNSSEC validation {{?RFC4033}}
+client that a service does not exist. {{Section 12 of ?RFC9460}}
+describes this attack on AliasMode records, and advises clients that
+might be subject to it to ignore them. An attacker in that position
+could often achieve a similar result by forging a negative response, or
+by specifying a host that does not exist. DNSSEC validation {{?RFC4033}}
 allows a client to detect all of these. Specifications that define a
 meaning for the empty name need to consider the effect of a forged one.
 
-Designating nothing can also be a security improvement. The alternative
+Specifying nothing can also be a security improvement. The alternative
 is often to name a host that is not intended to be used. Clients that
 attempt to use it disclose information to its operator, or to whoever
-later gains control of the name. The empty name designates no host, so
-there is nobody to receive that information. Dynamic Update is a good
+later gains control of the name. An empty name does not specify a host,
+so there is nobody to receive that information. Dynamic Update is a good
 example, since DNS UPDATE messages can contain the names and addresses
-of devices on private networks. The AS112 project operates a server whose
-name appears in MNAME for a number of reverse zones, and which receives
-mainly Dynamic Update traffic ({{Section 2.3 of ?RFC7534}}).
+of devices on private networks. The AS112 project operates a server
+whose name appears in MNAME for a number of reverse zones, and which
+receives mainly Dynamic Update traffic ({{Section 2.3 of ?RFC7534}}).
 
 An attacker who can forge an SOA record with an empty MNAME can prevent
 a client from sending updates. The same attacker could instead name a
