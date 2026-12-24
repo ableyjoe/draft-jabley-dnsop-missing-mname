@@ -369,22 +369,21 @@ that does not exist or that belongs to somebody else.
 The root zone MUST NOT contain an A or AAAA record whose owner name is
 the empty name, which is the apex of the root zone.
 
-This is a requirement on the owner name of a record, and not on a name
-field, so it does not follow from the general rule. It is needed because
-the specifications described in {{consistent}} depend on there being no
-host with that name. {{?RFC7505}} observes that "." is not a valid host
-name, but does not prohibit address records there. Software that does
-not follow the general rule might look up addresses for the empty name,
-and it is harmless for it to do so only because it finds none. If there
-were any, that software would try to use the host at one of those
-addresses for every service, in every domain, that had been described as
-not specified.
+This restriction is a technical consequence of existing practice, as
+formalised by this document. The specifications described in
+{{consistent}} depend on there being no host with that name. {{?RFC7505}}
+observes that "." is not a valid host name, but does not prohibit
+address records there. The restriction applies to the owner name of a
+record and not to a name field, so the general rule does not provide it.
+
+Software that does not follow the general rule might look up addresses
+for the empty name, and it is harmless for it to do so only because it
+finds none. If there were any, that software would try to use the host
+at one of those addresses for every service, in every domain, that had
+been described as not specified.
 
 There are no such records in the root zone of the global DNS at the time
-of writing, so this requirement describes the root zone as it is. It is
-a technical constraint that results from the way that the empty name is
-used in the DNS protocol. Any other policy about the contents of the
-root zone is out of scope for this document.
+of writing.
 
 
 # Updates to Other Specifications {#updates}
@@ -568,19 +567,14 @@ server of their choosing, and receive the updates.
 If address records were published for the empty name, the operator of the
 host at those addresses could receive traffic from any software that
 does not follow the general rule, on behalf of a large number of
-unrelated domains. The requirement in {{root}} prevents that. Software
+unrelated domains. The restriction in {{root}} prevents that. Software
 that follows the general rule does not look up those addresses, and does
-not depend on the requirement being met.
+not depend on the restriction being observed.
 
 
 # IANA Considerations
 
-This document has no actions for IANA in relation to any protocol
-registry.
-
-The requirement in {{root}} concerns the contents of the root zone, which
-is managed as one of the IANA functions. The root zone already meets that
-requirement, and no change to it is needed.
+This document has no IANA actions.
 
 
 --- back
