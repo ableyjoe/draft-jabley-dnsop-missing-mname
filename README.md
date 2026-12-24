@@ -1,17 +1,17 @@
-# Indicating Non-Availability of Dynamic Updates in the DNS
+# The Empty Name in DNS Resource Record Data
 
-This is the working area for the individual Internet-Draft, "Indicating Non-Availability of Dynamic Updates in the DNS".
+This is the working area for the individual Internet-Draft, "The Empty Name in DNS Resource Record Data".
 
-* [Editor's Copy](https://ableyjoe.github.io/draft-jabley-dnsop-missing-mname/#go.draft-jabley-dnsop-missing-mname.html)
-* [Datatracker Page](https://datatracker.ietf.org/doc/draft-jabley-dnsop-missing-mname)
-* [Individual Draft](https://datatracker.ietf.org/doc/html/draft-jabley-dnsop-missing-mname)
-* [Compare Editor's Copy to Individual Draft](https://ableyjoe.github.io/draft-jabley-dnsop-missing-mname/#go.draft-jabley-dnsop-missing-mname.diff)
+* [Editor's Copy](https://draft-jabley.github.io/draft-jabley-dnsop-empty-name/#go.draft-jabley-dnsop-empty-name.html)
+* [Datatracker Page](https://datatracker.ietf.org/doc/draft-jabley-dnsop-empty-name)
+* [Individual Draft](https://datatracker.ietf.org/doc/html/draft-jabley-dnsop-empty-name)
+* [Compare Editor's Copy to Individual Draft](https://draft-jabley.github.io/draft-jabley-dnsop-empty-name/#go.draft-jabley-dnsop-empty-name.diff)
 
 
 ## Contributing
 
 See the
-[guidelines for contributions](https://github.com/ableyjoe/draft-jabley-dnsop-missing-mname/blob/main/CONTRIBUTING.md).
+[guidelines for contributions](https://github.com/draft-jabley/draft-jabley-dnsop-empty-name/blob/main/CONTRIBUTING.md).
 
 Contributions can be made by creating pull requests.
 The GitHub interface supports creating pull requests using the Edit (✏) button.
