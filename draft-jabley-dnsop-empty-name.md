@@ -55,7 +55,8 @@ different.
 This document also specifies the meaning of an empty name in the MNAME
 and RNAME fields of the SOA record. It updates RFC 1035 and RFC 2181 to
 allow those fields to be empty, and RFC 2136 to specify what a Dynamic
-Update client does when it finds an empty MNAME.
+Update client does when it finds an empty MNAME. It also requires that
+the root zone contain no address records for the empty name itself.
 
 
 --- middle
@@ -91,7 +92,9 @@ This document describes the convention as a general rule ({{rule}}),
 and lists the existing specifications that are consistent with it
 ({{consistent}}) and those that are not ({{exceptions}}). It applies
 the rule to two fields for which no meaning had been specified, the MNAME
-and RNAME fields of the SOA record ({{soa}}), and provides advice for future specifications ({{future}}).
+and RNAME fields of the SOA record ({{soa}}), prohibits address records
+at the apex of the root zone ({{root}}), and provides advice for future
+specifications ({{future}}).
 
 This document does not change the meaning of the empty name in any
 field for which another specification has defined one. It updates
@@ -359,6 +362,26 @@ there is nobody to contact, an empty RNAME is preferable to a mailbox
 that does not exist or that belongs to somebody else.
 
 
+# Address Records for the Empty Name {#root}
+
+The root zone MUST NOT contain an A or AAAA record whose owner name is
+the empty name, which is the apex of the root zone.
+
+The specifications described in {{consistent}} depend on there being no
+host with that name, but none of them says that there cannot be one.
+Software that does not follow the general rule might look up addresses
+for the empty name, and it is harmless for it to do so only because it
+finds none. If there were any, that software would try to use the host
+at one of those addresses for every service, in every domain, that had
+been described as not specified.
+
+There are no such records in the root zone of the global DNS at the time
+of writing, so this requirement describes the root zone as it is. It is
+a technical constraint that results from the way that the empty name is
+used in the DNS protocol. Any other policy about the contents of the
+root zone is out of scope for this document.
+
+
 # Updates to Other Specifications {#updates}
 
 ## RFC 1035
@@ -480,8 +503,8 @@ provisioning systems, which sometimes require names to have at least one
 label or to look like host names.
 
 Software that does not follow the general rule might look up addresses
-for the empty name. No address records exist at the root of the global
-DNS, and the resulting negative response can be cached. Most such
+for the empty name. There are no address records for it to find
+({{root}}), and the resulting negative response can be cached. Most such
 queries can therefore be expected to be answered by a resolver without
 involving a root server.
 
@@ -534,10 +557,22 @@ An attacker who can forge an SOA record with an empty MNAME can prevent
 a client from sending updates. The same attacker could instead name a
 server of their choosing, and receive the updates.
 
+If address records were published for the empty name, the operator of the
+host at those addresses could receive traffic from any software that
+does not follow the general rule, on behalf of a large number of
+unrelated domains. The requirement in {{root}} prevents that. Software
+that follows the general rule does not look up those addresses, and does
+not depend on the requirement being met.
+
 
 # IANA Considerations
 
-This document has no IANA actions.
+This document has no actions for IANA in relation to any protocol
+registry.
+
+The requirement in {{root}} concerns the contents of the root zone, which
+is managed as one of the IANA functions. The root zone already meets that
+requirement, and no change to it is needed.
 
 
 --- back
@@ -560,7 +595,9 @@ updates to the servers in the apex NS RRSet instead, which the earlier
 document did not address. The example SOA record in the earlier document
 had the MNAME and RNAME fields in the wrong order.
 
-A specification of an empty RNAME has been added.
+A specification of an empty RNAME has been added, and so has the
+requirement that the root zone contain no address records for the empty
+name.
 
 The summary of existing uses of the empty name includes those that were
 collected in {{Section 8 of ?I-D.ietf-dnsop-zone-cut-to-nowhere}}.
