@@ -1,0 +1,22 @@
+# Documents that the draft relies on, sent to the reviewer with it, since
+# it can fetch nothing itself. Each line is a document and the numbers of
+# the sections to send, or nothing after the document to send all of it.
+rfc1035 3.2.1 3.3.7 3.3.13
+rfc1183 2
+rfc1996 3
+rfc2136 1 4
+rfc2181 7
+rfc2782
+rfc3403 4.1 6
+rfc4025 2
+rfc4034 3.1 4.1
+rfc6186 3
+rfc6763 8
+rfc7505
+rfc7534 2
+rfc8777 4
+rfc9432 4
+rfc9460 2.4 2.5 12
+rfc9567 3 4 5 6
+rfc9859 2 4.1
+draft-ietf-dnsop-zone-cut-to-nowhere-00

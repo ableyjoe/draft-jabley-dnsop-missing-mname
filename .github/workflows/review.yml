@@ -35,19 +35,25 @@ jobs:
           repository: strandkip/conventions
           path: conventions
           persist-credentials: false
+      # The tool sends the conventions for code from these paths. Give it
+      # the brief for a draft, and the text that the draft cites, instead.
+      - name: Gather the background
+        run: |
+          c=$RUNNER_TEMP/context
+          mkdir -p "$c/review" "$c/decisions"
+          cp draft/.github/review/brief.md "$c/review/brief-tree.md"
+          sh draft/.github/review/fetch draft/.github/review/sources \
+              >"$RUNNER_TEMP/sources.txt"
+          cat draft/.github/review/background.md "$RUNNER_TEMP/sources.txt" \
+              >"$c/CONVENTIONS.md"
+          echo "None for this repository." >"$c/decisions/README.md"
       - name: Review
         env:
           REVIEW_API_KEY: ${{ secrets.LUMO_API_KEY }}
         run: |
-          # The tool sends the conventions for code from these paths. Give
-          # it the brief and the background for a draft instead.
-          c=$RUNNER_TEMP/context
-          mkdir -p "$c/review" "$c/decisions"
-          cp draft/.github/review/brief.md "$c/review/brief-tree.md"
-          cp draft/.github/review/background.md "$c/CONVENTIONS.md"
-          echo "None for this repository." >"$c/decisions/README.md"
           cd draft
-          sh ../conventions/tools/review -a -c "$c" -t 12000 \
+          sh ../conventions/tools/review -a -c "$RUNNER_TEMP/context" \
+              -s 300000 -t 12000 \
               -o "$RUNNER_TEMP/review.md" 'draft-*.md'
       - uses: actions/upload-artifact@v4
         with:
