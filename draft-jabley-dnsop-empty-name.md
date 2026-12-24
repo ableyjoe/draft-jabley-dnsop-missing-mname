@@ -577,8 +577,8 @@ while to write it down.
 This document was prepared with the help of two AI tools. Claude Code
 (Claude Opus 5.6, Anthropic) was used to explore ideas, to research
 prior work, to check statements about other documents, and to check the
-document for internal consistency. Lumo (2.0 Max, Proton) was used for
-an independent review of the document before submission. The text was
+document for internal consistency. Lumo (Lumo Max 2.0, Proton) was used
+for an independent review of the document before submission. The text was
 written and edited by the authors and by both tools, and it is difficult
 to assess precisely how much each contributed. The authors reviewed the
 final text and are responsible for its content.
