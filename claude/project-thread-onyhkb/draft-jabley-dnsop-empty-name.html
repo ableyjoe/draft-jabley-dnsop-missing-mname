@@ -1376,12 +1376,12 @@ root. It is encoded in wire format as a single octet with value
 zero, and written in presentation format as ".".<a href="#section-2-3.2.1" class="pilcrow">¶</a></p>
 </dd>
         <dd class="break"></dd>
-<dt id="section-2-3.3">Domain name field:</dt>
+<dt id="section-2-3.3">Name field:</dt>
         <dd style="margin-left: 1.5em" id="section-2-3.4">
-          <p id="section-2-3.4.1">A field in the RDATA of a resource record that contains a domain name.
-The name might be that of a host, a service or a mailbox, for example,
-but the field can contain anything that is syntactically a domain
-name. The EXCHANGE field of an MX record is an example.<a href="#section-2-3.4.1" class="pilcrow">¶</a></p>
+          <p id="section-2-3.4.1">A field in the RDATA of a resource record whose contents are
+syntactically a domain name. The name might be that of a host, a
+service or a mailbox, for example, but it does not have to be. The
+EXCHANGE field of an MX record is an example.<a href="#section-2-3.4.1" class="pilcrow">¶</a></p>
 </dd>
       <dd class="break"></dd>
 </dl>
@@ -1392,16 +1392,16 @@ name. The EXCHANGE field of an MX record is an example.<a href="#section-2-3.4.1
       <h2 id="name-the-general-rule">
 <a href="#section-3" class="section-number selfRef">3. </a><a href="#name-the-general-rule" class="section-name selfRef">The General Rule</a>
       </h2>
-<p id="section-3-1">An empty name in a domain name field means that nothing is specified:
-the publisher of the record is stating that there is no domain name to
+<p id="section-3-1">An empty name in a name field means that nothing is specified: the
+publisher of the record is stating that there is no domain name to
 provide for the purpose that the field serves.<a href="#section-3-1" class="pilcrow">¶</a></p>
 <p id="section-3-2">This rule applies unless a specification gives the empty name some other
 meaning in a particular field, or the name of the root is meaningful in
 that field in its own right, as described in <a href="#names" class="auto internal xref">Section 5.4</a>.<a href="#section-3-2" class="pilcrow">¶</a></p>
-<p id="section-3-3">Software that uses the value of a domain name field to which this rule
-applies <span class="bcp14">MUST NOT</span> treat an empty name in that field as the name of a
-host. In particular, it <span class="bcp14">MUST NOT</span> look up addresses for the empty name,
-or attempt to connect to any address that is found by doing so.<a href="#section-3-3" class="pilcrow">¶</a></p>
+<p id="section-3-3">Software that uses the value of a name field to which this rule applies
+<span class="bcp14">MUST NOT</span> treat an empty name in that field as the name of a host. In
+particular, it <span class="bcp14">MUST NOT</span> look up addresses for the empty name, or attempt
+to connect to any address that is found by doing so.<a href="#section-3-3" class="pilcrow">¶</a></p>
 <p id="section-3-4">The rule says only that nothing has been specified. It does not say why,
 or what the consumer of the record ought to do next. In particular, it
 does not by itself mean that:<a href="#section-3-4" class="pilcrow">¶</a></p>
@@ -1575,9 +1575,9 @@ experimental.<a href="#section-5.1.2-1" class="pilcrow">¶</a></p>
         <h3 id="name-a-field-that-is-not-in-use">
 <a href="#section-5.2" class="section-number selfRef">5.2. </a><a href="#name-a-field-that-is-not-in-use" class="section-name selfRef">A Field That Is Not in Use</a>
         </h3>
-<p id="section-5.2-1">In some records another part of the RDATA indicates that a domain name
-field is not in use, and the empty name is a placeholder. A consumer
-does not need to interpret it.<a href="#section-5.2-1" class="pilcrow">¶</a></p>
+<p id="section-5.2-1">In some records another part of the RDATA indicates that a name field is
+not in use, and the empty name is a placeholder. A consumer does not
+need to interpret it.<a href="#section-5.2-1" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-5.2-2.1">
             <p id="section-5.2-2.1.1">In an IPSECKEY record <span>[<a href="#RFC4025" class="cite xref">RFC4025</a>]</span>, the gateway field is written as
@@ -1781,10 +1781,10 @@ the name of the zone itself is unchanged.<a href="#section-7.3-1" class="pilcrow
         <h3 id="name-following-the-general-rule">
 <a href="#section-8.1" class="section-number selfRef">8.1. </a><a href="#name-following-the-general-rule" class="section-name selfRef">Following the General Rule</a>
         </h3>
-<p id="section-8.1-1">A specification that defines a domain name field <span class="bcp14">SHOULD</span> consider whether
-it is useful for a publisher to be able to say that nothing is
-specified. If it is, the specification <span class="bcp14">SHOULD</span> use the empty name for
-that purpose, and <span class="bcp14">SHOULD</span> describe:<a href="#section-8.1-1" class="pilcrow">¶</a></p>
+<p id="section-8.1-1">A specification that defines a name field <span class="bcp14">SHOULD</span> consider whether it is
+useful for a publisher to be able to say that nothing is specified. If
+it is, the specification <span class="bcp14">SHOULD</span> use the empty name for that purpose, and
+<span class="bcp14">SHOULD</span> describe:<a href="#section-8.1-1" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-8.1-2.1">
             <p id="section-8.1-2.1.1">whether the empty name is a definitive statement that a consumer has
@@ -1889,10 +1889,10 @@ that is unaware of the distinction will misinterpret one of them.<a href="#secti
 <a href="#section-9" class="section-number selfRef">9. </a><a href="#name-operational-considerations" class="section-name selfRef">Operational Considerations</a>
       </h2>
 <p id="section-9-1">Software that accepts, stores, serves, transfers or displays DNS data
-needs to accept the empty name in a domain name field, unless the
-specification for that field prohibits it. This includes user interfaces
-and provisioning systems, which sometimes require names to have at least
-one label or to look like host names.<a href="#section-9-1" class="pilcrow">¶</a></p>
+needs to accept the empty name in a name field, unless the specification
+for that field prohibits it. This includes user interfaces and
+provisioning systems, which sometimes require names to have at least one
+label or to look like host names.<a href="#section-9-1" class="pilcrow">¶</a></p>
 <p id="section-9-2">Software that does not follow the general rule might look up addresses
 for the empty name. No address records exist at the root of the global
 DNS, and the resulting negative response can be cached. Most such
@@ -1905,11 +1905,11 @@ described in <span>[<a href="#RFC2136" class="cite xref">RFC2136</a>]</span> mig
 updates to the servers in the apex NS RRSet. An administrator who
 replaces the name of a dedicated server with an empty MNAME could see
 those servers receive updates that they did not receive before.<a href="#section-9-3" class="pilcrow">¶</a></p>
-<p id="section-9-4">A domain name field with an empty name can be surprising to people as
-well as to software. It is easy to misread "." as punctuation, and in a
-record with more than one such field it is easy to put it in the wrong
-one. Both of the following SOA records are syntactically valid. The
-first has an empty MNAME, and the second has an empty RNAME:<a href="#section-9-4" class="pilcrow">¶</a></p>
+<p id="section-9-4">A name field with an empty name can be surprising to people as well as
+to software. It is easy to misread "." as punctuation, and in a record
+with more than one such field it is easy to put it in the wrong one.
+Both of the following SOA records are syntactically valid. The first has
+an empty MNAME, and the second has an empty RNAME:<a href="#section-9-4" class="pilcrow">¶</a></p>
 <div class="alignLeft art-text artwork" id="section-9-5">
 <pre>
 example.org. 3600 IN SOA . hostmaster.example.org. (
