@@ -1,7 +1,7 @@
 # Documents that the draft relies on, sent to the reviewer with it, since
 # it can fetch nothing itself. Each line is a document and the numbers of
 # the sections to send, or nothing after the document to send all of it.
-rfc1035 3.2.1 3.3.7 3.3.13
+rfc1035 3.2.1 3.3.7 3.3.13 8
 rfc1183 2
 rfc1996 3
 rfc2136 1 4
