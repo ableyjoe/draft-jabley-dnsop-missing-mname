@@ -276,7 +276,9 @@ name of the root. The general rule does not apply. For example:
 * the Next Domain Name field in the last NSEC record {{?RFC4034}} in the
   root zone; and
 
-* the target of a CNAME {{!RFC1035}} or DNAME {{?RFC6672}} record.
+* the target of a DNAME record {{?RFC6672}}, where the empty name causes
+  the owner name of the record to be removed from the end of the name
+  being sought, with nothing put in its place.
 
 
 # The Empty Name in SOA Records {#soa}
