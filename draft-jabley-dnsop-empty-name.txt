@@ -30,7 +30,9 @@ Abstract
    This document also specifies the meaning of an empty name in the
    MNAME and RNAME fields of the SOA record.  It updates RFC 1035 and
    RFC 2181 to allow those fields to be empty, and RFC 2136 to specify
-   what a Dynamic Update client does when it finds an empty MNAME.
+   what a Dynamic Update client does when it finds an empty MNAME.  It
+   also requires that the root zone contain no address records for the
+   empty name itself.
 
 About This Document
 
@@ -101,19 +103,20 @@ Table of Contents
        6.1.1.  Dynamic Update Clients
        6.1.2.  DNS NOTIFY
      6.2.  RNAME
-   7.  Updates to Other Specifications
-     7.1.  RFC 1035
-     7.2.  RFC 2136
-     7.3.  RFC 2181
-   8.  Advice for Future Specifications
-     8.1.  Following the General Rule
-     8.2.  Departing from the General Rule
-   9.  Operational Considerations
-   10. Security Considerations
-   11. IANA Considerations
-   12. References
-     12.1.  Normative References
-     12.2.  Informative References
+   7.  Address Records for the Empty Name
+   8.  Updates to Other Specifications
+     8.1.  RFC 1035
+     8.2.  RFC 2136
+     8.3.  RFC 2181
+   9.  Advice for Future Specifications
+     9.1.  Following the General Rule
+     9.2.  Departing from the General Rule
+   10. Operational Considerations
+   11. Security Considerations
+   12. IANA Considerations
+   13. References
+     13.1.  Normative References
+     13.2.  Informative References
    Appendix A.  Change History
      A.1.  draft-jabley-dnsop-empty-name-00
    Acknowledgments
@@ -150,12 +153,13 @@ Table of Contents
    and lists the existing specifications that are consistent with it
    (Section 4) and those that are not (Section 5).  It applies the rule
    to two fields for which no meaning had been specified, the MNAME and
-   RNAME fields of the SOA record (Section 6), and provides advice for
-   future specifications (Section 8).
+   RNAME fields of the SOA record (Section 6), prohibits address records
+   at the apex of the root zone (Section 7), and provides advice for
+   future specifications (Section 9).
 
    This document does not change the meaning of the empty name in any
    field for which another specification has defined one.  It updates
-   [RFC1035], [RFC2136] and [RFC2181] as described in Section 7.
+   [RFC1035], [RFC2136] and [RFC2181] as described in Section 8.
 
 2.  Conventions and Definitions
 
@@ -310,11 +314,13 @@ Table of Contents
    is not in use, and the empty name is a placeholder.  A consumer does
    not need to interpret it.
 
-   *  In an IPSECKEY record [RFC4025], the gateway field is written as
-      "." when the gateway type is zero.
+   *  In an IPSECKEY record [RFC4025] with a gateway type of zero, the
+      gateway field is written as "." in presentation format.  There is
+      no gateway field in the wire format.
 
-   *  In an AMTRELAY record [RFC8777], the relay field is written as "."
-      when the relay type is zero.
+   *  In an AMTRELAY record [RFC8777] with a relay type of zero, the
+      relay field is written as "." in presentation format.  The relay
+      field in the wire format has a length of zero.
 
    *  In a NAPTR record [RFC3403], the REPLACEMENT and REGEXP fields are
       mutually exclusive.  Examples in that document use "." for
@@ -345,12 +351,16 @@ Table of Contents
    the name of the root.  The general rule does not apply.  For example:
 
    *  the Signer's Name field in an RRSIG record [RFC4034] that was
-      generated for the root zone;
+      generated for the root zone; and
 
    *  the Next Domain Name field in the last NSEC record [RFC4034] in
-      the root zone; and
+      the root zone.
 
-   *  the target of a CNAME [RFC1035] or DNAME [RFC6672] record.
+   The target of a CNAME [RFC1035] or DNAME [RFC6672] record is
+   technically another example.  An empty target in either record does
+   not follow the general rule, and keeps its original meaning, which is
+   the name of the root.  These are degenerate cases that are not
+   expected to be found in practice.
 
 6.  The Empty Name in SOA Records
 
@@ -431,20 +441,45 @@ Table of Contents
    preferable to a mailbox that does not exist or that belongs to
    somebody else.
 
-7.  Updates to Other Specifications
+7.  Address Records for the Empty Name
 
-7.1.  RFC 1035
+   The root zone MUST NOT contain an A or AAAA record whose owner name
+   is the empty name, which is the apex of the root zone.
+
+   This restriction is a technical consequence of existing practice, as
+   formalised by this document.  The specifications described in
+   Section 4 depend on there being no host with that name.  [RFC7505]
+   observes that "." is not a valid host name, but does not prohibit
+   address records there.  The restriction applies to the owner name of
+   a record and not to a name field, so the general rule does not
+   provide it.
+
+   Software that does not follow the general rule might look up
+   addresses for the empty name, and it is harmless for it to do so only
+   because it finds none.  If there were any, that software would try to
+   use the host at one of those addresses for every service, in every
+   domain, that had been described as not specified.
+
+   There are no such records in the root zone of the global DNS at the
+   time of writing.
+
+8.  Updates to Other Specifications
+
+8.1.  RFC 1035
 
    Section 3.3.13 of [RFC1035] is updated to allow the MNAME and RNAME
    fields of an SOA record to contain the empty name, with the meanings
    given in Section 6.
 
-7.2.  RFC 2136
+8.2.  RFC 2136
 
    Section 4 of [RFC2136] is updated to include the requirements for
-   clients in Section 6.1.1.
+   clients in Section 6.1.1.  A client that finds an empty MNAME, and
+   has no other specified way to find a server, no longer sends the
+   update to the servers in the apex NS RRSet.  The procedure for a
+   client that finds any other name in MNAME is unchanged.
 
-7.3.  RFC 2181
+8.3.  RFC 2181
 
    Section 7.3 of [RFC2181] says that the MNAME field "should contain
    the name of the primary (master) server for the zone".  That section
@@ -452,9 +487,9 @@ Table of Contents
    no such server is to be identified.  The advice that MNAME should not
    contain the name of the zone itself is unchanged.
 
-8.  Advice for Future Specifications
+9.  Advice for Future Specifications
 
-8.1.  Following the General Rule
+9.1.  Following the General Rule
 
    The authors of a specification that defines a name field need to
    decide whether it is useful for a publisher to be able to say that
@@ -498,7 +533,7 @@ Table of Contents
    recognise it will try to resolve it.  The empty name can be
    recognised without a list of special cases.
 
-8.2.  Departing from the General Rule
+9.2.  Departing from the General Rule
 
    There may be good reasons for a specification to give the empty name
    a different meaning.  SVCB in ServiceMode is an example: it avoids
@@ -538,7 +573,7 @@ Table of Contents
    software that is unaware of the distinction will misinterpret one of
    them.
 
-9.  Operational Considerations
+10.  Operational Considerations
 
    Software that accepts, stores, serves, transfers or displays DNS data
    needs to accept the empty name in a name field, unless the
@@ -547,8 +582,8 @@ Table of Contents
    have at least one label or to look like host names.
 
    Software that does not follow the general rule might look up
-   addresses for the empty name.  No address records exist at the root
-   of the global DNS, and the resulting negative response can be cached.
+   addresses for the empty name.  There are no address records for it to
+   find (Section 7), and the resulting negative response can be cached.
    Most such queries can therefore be expected to be answered by a
    resolver without involving a root server.
 
@@ -574,7 +609,7 @@ Table of Contents
    example.net. 3600 IN SOA ns1.example.net. . (
                               1 7200 3600 1209600 3600 )
 
-10.  Security Considerations
+11.  Security Considerations
 
    A statement that nothing is specified can be used to deny service.
    An attacker who can forge a response can use an empty name to
@@ -602,13 +637,20 @@ Table of Contents
    prevent a client from sending updates.  The same attacker could
    instead name a server of their choosing, and receive the updates.
 
-11.  IANA Considerations
+   If address records were published for the empty name, the operator of
+   the host at those addresses could receive traffic from any software
+   that does not follow the general rule, on behalf of a large number of
+   unrelated domains.  The restriction in Section 7 prevents that.
+   Software that follows the general rule does not look up those
+   addresses, and does not depend on the restriction being observed.
+
+12.  IANA Considerations
 
    This document has no IANA actions.
 
-12.  References
+13.  References
 
-12.1.  Normative References
+13.1.  Normative References
 
    [RFC1035]  Mockapetris, P., "Domain names - implementation and
               specification", STD 13, RFC 1035, DOI 10.17487/RFC1035,
@@ -636,7 +678,7 @@ Table of Contents
               RFC 9499, DOI 10.17487/RFC9499, March 2024,
               <https://www.rfc-editor.org/rfc/rfc9499>.
 
-12.2.  Informative References
+13.2.  Informative References
 
    [I-D.ietf-dnsop-zone-cut-to-nowhere]
               Abley, J., Hardaker, W., and W. Kumari, "Signalling a Zone
@@ -752,7 +794,9 @@ A.1.  draft-jabley-dnsop-empty-name-00
    record in the earlier document had the MNAME and RNAME fields in the
    wrong order.
 
-   A specification of an empty RNAME has been added.
+   A specification of an empty RNAME has been added, and so has the
+   requirement that the root zone contain no address records for the
+   empty name.
 
    The summary of existing uses of the empty name includes those that
    were collected in Section 8 of [I-D.ietf-dnsop-zone-cut-to-nowhere].
