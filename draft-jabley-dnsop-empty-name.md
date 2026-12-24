@@ -204,8 +204,9 @@ section.
 single record with an empty NSDNAME to signal that a zone cut exists,
 without identifying any nameserver for the child zone. An NS RRSet that
 also contains other records does not have that meaning. This is a good
-example of the limits of the general rule: no nameserver is specified,
-but the child zone does exist.
+example of the limits of the general rule. The rule says only that no
+nameserver is specified. That the child zone exists, but in a different
+namespace, is a meaning that is added by the specification.
 
 
 # Exceptions to the General Rule {#exceptions}
@@ -300,9 +301,10 @@ it finds using some other specified mechanism.
 
 {{Section 4 of !RFC2136}} describes a client that sends updates to the
 nameservers of a zone, and that uses MNAME only to decide which of those
-nameservers to try first. A client that behaves as described there and
-finds an empty MNAME will send its updates to the servers named in the
-apex NS RRSet.
+nameservers to try first, if it matches one of them. An empty MNAME
+matches none of them, so a client that behaves as described there will
+send its updates to the servers named in the apex NS RRSet in some other
+order.
 
 Not all clients behave that way. At least one widely used client sends
 updates to the server named in MNAME, whether or not that server appears
@@ -340,8 +342,9 @@ is identified.
 
 This interpretation does not conflict with any other. A mailbox is
 encoded as a domain name by using the first label for the part of the
-address to the left of the "@" sign. The empty name has no such label,
-and so cannot represent a mailbox. It is also the meaning that
+address to the left of the "@" sign, as described in {{Section 8 of
+!RFC1035}}. The empty name has no such label, and so cannot represent a
+mailbox. The interpretation is also the meaning that
 {{?RFC1183}} gives to an empty mbox-dname in an RP record, which uses
 the same encoding.
 
@@ -378,10 +381,10 @@ the name of the zone itself is unchanged.
 
 ## Following the General Rule
 
-A specification that defines a name field SHOULD consider whether it is
-useful for a publisher to be able to say that nothing is specified. If
-it is, the specification SHOULD use the empty name for that purpose, and
-SHOULD describe:
+The authors of a specification that defines a name field need to decide
+whether it is useful for a publisher to be able to say that nothing is
+specified. If it is, the specification SHOULD use the empty name for that
+purpose, and SHOULD describe:
 
 * whether the empty name is a definitive statement that a consumer has
   to respect, as in a null MX, or a hint, as in an AliasMode SVCB
@@ -437,13 +440,12 @@ A specification that does this:
 * MUST state clearly that the meaning is different from the general rule
   described in this document;
 
-* SHOULD explain why the benefit justifies the exception;
+* SHOULD explain why the benefit justifies the exception, and why the
+  same information could not be conveyed in some other way, such as by
+  using a separate field or parameter; and
 
-* SHOULD consider whether the same information could be conveyed in some
-  other way, such as by using a separate field or parameter; and
-
-* SHOULD consider whether there is still a need to indicate that nothing
-  is specified, and if so how that is to be done.
+* SHOULD describe how to indicate that nothing is specified, if there is
+  still a need to do so.
 
 The following text is suggested as a starting point:
 
@@ -572,13 +574,11 @@ Mark Andrews pointed out the difference between the specified and
 observed behaviour of Dynamic Update clients in 2008. It has taken a
 while to write it down.
 
-<!-- Add the sentence about the independent Lumo review, and change "one
-AI tool" to match, once that review has been done. -->
-
-This document was prepared with the help of an AI tool. Claude Code
+This document was prepared with the help of two AI tools. Claude Code
 (Claude Opus 5.6, Anthropic) was used to explore ideas, to research
 prior work, to check statements about other documents, and to check the
-document for internal consistency. The text was written and edited by the
-authors and by the tool, and it is difficult to assess precisely how much
-each contributed. The authors reviewed the final text and are responsible
-for its content.
+document for internal consistency. Lumo (Lumo Max 2.0, Proton) was used
+for an independent review of the document before submission. The text was
+written and edited by the authors and by both tools, and it is difficult
+to assess precisely how much each contributed. The authors reviewed the
+final text and are responsible for its content.
