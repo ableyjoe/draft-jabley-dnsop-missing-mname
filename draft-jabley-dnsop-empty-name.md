@@ -170,7 +170,8 @@ particular mail access protocols are not supported.
 ## MX
 
 {{?RFC7505}} defines the "null MX", an MX record with an empty EXCHANGE,
-as an indication that a domain does not accept mail. A domain that
+as an indication that a domain does not accept mail. In effect, there
+is no host available to use for mail delivery. A domain that
 publishes a null MX is not permitted to publish any other MX record.
 The specification observes that the use of the empty name is modelled
 on SRV.
@@ -195,7 +196,8 @@ section.
 
 {{?I-D.ietf-dnsop-zone-cut-to-nowhere}} uses an NS RRSet that contains a
 single record with an empty NSDNAME to signal that a zone cut exists,
-without identifying any nameserver for the child zone. This is a good
+without identifying any nameserver for the child zone. An NS RRSet that
+also contains other records does not have that meaning. This is a good
 example of the limits of the general rule: no nameserver is
 designated, but the child zone does exist.
 
@@ -511,6 +513,9 @@ document did not address. The example SOA record in the earlier document
 had the MNAME and RNAME fields in the wrong order.
 
 A specification of an empty RNAME has been added.
+
+The summary of existing uses of the empty name includes those that were
+collected in {{Section 8 of ?I-D.ietf-dnsop-zone-cut-to-nowhere}}.
 
 # Acknowledgments
 {:numbered="false"}
