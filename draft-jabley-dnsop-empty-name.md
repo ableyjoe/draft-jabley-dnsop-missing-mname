@@ -391,6 +391,27 @@ If it is never sensible for nothing to be designated, the specification
 SHOULD say that the empty name is not allowed, and what a consumer is to
 do if it encounters one.
 
+The following text is suggested as a starting point, where FIELD is the
+name of the field:
+
+<!-- The BCP 14 keywords in the suggested text in this section are
+examples for use in other documents, not requirements of this one. Their
+first letters are written as character references in the markdown source
+so that they are not tagged. Please leave them untagged. -->
+
+> The FIELD field &#77;AY contain the empty name, which means that
+> \[no such host, service or mailbox is identified\]. This is consistent
+> with the general rule in RFC XXXX. A client that finds an empty FIELD
+> \[does this next\].
+
+or, if the empty name is not allowed:
+
+> The FIELD field &#77;UST NOT contain the empty name. A client that finds
+> an empty FIELD \[does this next\].
+
+{RFC Editor: please replace XXXX throughout with the number assigned to
+this document, and remove this note.}
+
 A specification SHOULD NOT use some other name to indicate that nothing
 is designated. For example, {{?RFC9432}} recommends that catalog zones
 contain an NS record with the target "invalid.". A name like that looks
@@ -417,6 +438,21 @@ A specification that does this:
 
 * SHOULD consider whether there is still a need to indicate that nothing
   is designated, and if so how that is to be done.
+
+The following text is suggested as a starting point:
+
+> The FIELD field &#77;AY contain the empty name, which means \[something
+> else\]. This is different from the general rule in RFC XXXX, because
+> \[there is a good reason\].
+
+For example, if this document had been available when SVCB was specified,
+the text for ServiceMode might have said:
+
+> In ServiceMode, TargetName &#77;AY contain the empty name, which means
+> that the owner name of the record is to be used as the TargetName. This
+> is different from the general rule in RFC XXXX, because the owner name
+> is a common choice of target, and is not known in advance when the
+> record is synthesised from a wildcard.
 
 A specification SHOULD NOT give the empty name different meanings in the
 same field depending on the value of some other field, since software
