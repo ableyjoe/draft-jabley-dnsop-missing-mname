@@ -1635,18 +1635,18 @@ name of the root. The general rule does not apply. For example:<a href="#section
 <ul class="normal">
 <li class="normal" id="section-5.4-2.1">
             <p id="section-5.4-2.1.1">the Signer's Name field in an RRSIG record <span>[<a href="#RFC4034" class="cite xref">RFC4034</a>]</span> that was
-generated for the root zone;<a href="#section-5.4-2.1.1" class="pilcrow">¶</a></p>
+generated for the root zone; and<a href="#section-5.4-2.1.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="section-5.4-2.2">
             <p id="section-5.4-2.2.1">the Next Domain Name field in the last NSEC record <span>[<a href="#RFC4034" class="cite xref">RFC4034</a>]</span> in the
-root zone; and<a href="#section-5.4-2.2.1" class="pilcrow">¶</a></p>
-</li>
-          <li class="normal" id="section-5.4-2.3">
-            <p id="section-5.4-2.3.1">the target of a DNAME record <span>[<a href="#RFC6672" class="cite xref">RFC6672</a>]</span>, where the empty name causes
-the owner name of the record to be removed from the end of the name
-being sought, with nothing put in its place.<a href="#section-5.4-2.3.1" class="pilcrow">¶</a></p>
+root zone.<a href="#section-5.4-2.2.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
+<p id="section-5.4-3">The target of a CNAME <span>[<a href="#RFC1035" class="cite xref">RFC1035</a>]</span> or DNAME <span>[<a href="#RFC6672" class="cite xref">RFC6672</a>]</span> record is
+technically another example. An empty target in either record does not
+follow the general rule, and keeps its original meaning, which is the
+name of the root. These are degenerate cases that are not expected to be
+found in practice.<a href="#section-5.4-3" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
