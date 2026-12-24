@@ -240,11 +240,13 @@ In some records another part of the RDATA indicates that a name field is
 not in use, and the empty name is a placeholder. A consumer does not
 need to interpret it.
 
-* In an IPSECKEY record {{?RFC4025}}, the gateway field is written as
-  "." when the gateway type is zero.
+* In an IPSECKEY record {{?RFC4025}} with a gateway type of zero, the
+  gateway field is written as "." in presentation format. There is no
+  gateway field in the wire format.
 
-* In an AMTRELAY record {{?RFC8777}}, the relay field is written as "."
-  when the relay type is zero.
+* In an AMTRELAY record {{?RFC8777}} with a relay type of zero, the relay
+  field is written as "." in presentation format. The relay field in the
+  wire format has a length of zero.
 
 * In a NAPTR record {{?RFC3403}}, the REPLACEMENT and REGEXP fields are
   mutually exclusive. Examples in that document use "." for
@@ -367,13 +369,16 @@ that does not exist or that belongs to somebody else.
 The root zone MUST NOT contain an A or AAAA record whose owner name is
 the empty name, which is the apex of the root zone.
 
-The specifications described in {{consistent}} depend on there being no
-host with that name, but none of them says that there cannot be one.
-Software that does not follow the general rule might look up addresses
-for the empty name, and it is harmless for it to do so only because it
-finds none. If there were any, that software would try to use the host
-at one of those addresses for every service, in every domain, that had
-been described as not specified.
+This is a requirement on the owner name of a record, and not on a name
+field, so it does not follow from the general rule. It is needed because
+the specifications described in {{consistent}} depend on there being no
+host with that name. {{?RFC7505}} observes that "." is not a valid host
+name, but does not prohibit address records there. Software that does
+not follow the general rule might look up addresses for the empty name,
+and it is harmless for it to do so only because it finds none. If there
+were any, that software would try to use the host at one of those
+addresses for every service, in every domain, that had been described as
+not specified.
 
 There are no such records in the root zone of the global DNS at the time
 of writing, so this requirement describes the root zone as it is. It is
@@ -393,7 +398,10 @@ given in {{soa}}.
 ## RFC 2136
 
 {{Section 4 of !RFC2136}} is updated to include the requirements for
-clients in {{update}}.
+clients in {{update}}. A client that finds an empty MNAME, and has no
+other specified way to find a server, no longer sends the update to the
+servers in the apex NS RRSet. The procedure for a client that finds any
+other name in MNAME is unchanged.
 
 ## RFC 2181
 
