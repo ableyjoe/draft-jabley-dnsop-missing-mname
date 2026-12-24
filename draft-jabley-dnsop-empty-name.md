@@ -114,7 +114,9 @@ Name field:
 : A field in the RDATA of a resource record whose contents are
   syntactically a domain name. The name might be that of a host, a
   service or a mailbox, for example, but it does not have to be. The
-  EXCHANGE field of an MX record is an example.
+  EXCHANGE field of an MX record is an example. For clarity, note that
+  this is different from the use of NAME to mean the owner name of a
+  resource record in {{Section 3.2.1 of !RFC1035}}.
 
 
 # The General Rule {#rule}
