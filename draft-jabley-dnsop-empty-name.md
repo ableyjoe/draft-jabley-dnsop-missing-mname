@@ -28,6 +28,10 @@ author:
     fullname: Joe Abley
     organization: Cloudflare
     email: jabley@cloudflare.com
+ -
+    fullname: Peter Thomassen
+    organization: deSEC, Secure Systems Engineering
+    email: peter@desec.io
 
 normative:
 
@@ -556,11 +560,11 @@ collected in {{Section 8 of ?I-D.ietf-dnsop-zone-cut-to-nowhere}}.
 # Acknowledgments
 {:numbered="false"}
 
-This document includes ideas from an earlier one by Joe Abley and Peter
-Thomassen, {{?I-D.jabley-dnsop-missing-mname}}. Raffaele Sommese provided
+This document includes ideas from an earlier one by the same authors,
+{{?I-D.jabley-dnsop-missing-mname}}. Raffaele Sommese provided
 measurements of the use of an empty MNAME for that document. The general rule was also prompted by work on
-{{?I-D.ietf-dnsop-zone-cut-to-nowhere}} with Wes Hardaker and Warren
-Kumari.
+{{?I-D.ietf-dnsop-zone-cut-to-nowhere}} by Joe Abley, Wes Hardaker and
+Warren Kumari.
 
 Mark Andrews pointed out the difference between the specified and
 observed behaviour of Dynamic Update clients in 2008. It has taken a
@@ -573,6 +577,6 @@ This document was prepared with the help of an AI tool. Claude Code
 (Claude Opus 5.6, Anthropic) was used to explore ideas, to research
 prior work, to check statements about other documents, and to check the
 document for internal consistency. The text was written and edited by the
-author and by the tool, and it is difficult to assess precisely how much
-each contributed. The author reviewed the final text and is responsible
+authors and by the tool, and it is difficult to assess precisely how much
+each contributed. The authors reviewed the final text and are responsible
 for its content.
