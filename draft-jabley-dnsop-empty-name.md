@@ -110,27 +110,27 @@ Empty name:
   root. It is encoded in wire format as a single octet with value
   zero, and written in presentation format as ".".
 
-Domain name field:
-: A field in the RDATA of a resource record that contains a domain name.
-  The name might be that of a host, a service or a mailbox, for example,
-  but the field can contain anything that is syntactically a domain
-  name. The EXCHANGE field of an MX record is an example.
+Name field:
+: A field in the RDATA of a resource record whose contents are
+  syntactically a domain name. The name might be that of a host, a
+  service or a mailbox, for example, but it does not have to be. The
+  EXCHANGE field of an MX record is an example.
 
 
 # The General Rule {#rule}
 
-An empty name in a domain name field means that nothing is specified:
-the publisher of the record is stating that there is no domain name to
+An empty name in a name field means that nothing is specified: the
+publisher of the record is stating that there is no domain name to
 provide for the purpose that the field serves.
 
 This rule applies unless a specification gives the empty name some other
 meaning in a particular field, or the name of the root is meaningful in
 that field in its own right, as described in {{names}}.
 
-Software that uses the value of a domain name field to which this rule
-applies MUST NOT treat an empty name in that field as the name of a
-host. In particular, it MUST NOT look up addresses for the empty name,
-or attempt to connect to any address that is found by doing so.
+Software that uses the value of a name field to which this rule applies
+MUST NOT treat an empty name in that field as the name of a host. In
+particular, it MUST NOT look up addresses for the empty name, or attempt
+to connect to any address that is found by doing so.
 
 The rule says only that nothing has been specified. It does not say why,
 or what the consumer of the record ought to do next. In particular, it
@@ -230,9 +230,9 @@ experimental.
 
 ## A Field That Is Not in Use
 
-In some records another part of the RDATA indicates that a domain name
-field is not in use, and the empty name is a placeholder. A consumer
-does not need to interpret it.
+In some records another part of the RDATA indicates that a name field is
+not in use, and the empty name is a placeholder. A consumer does not
+need to interpret it.
 
 * In an IPSECKEY record {{?RFC4025}}, the gateway field is written as
   "." when the gateway type is zero.
@@ -376,10 +376,10 @@ the name of the zone itself is unchanged.
 
 ## Following the General Rule
 
-A specification that defines a domain name field SHOULD consider whether
-it is useful for a publisher to be able to say that nothing is
-specified. If it is, the specification SHOULD use the empty name for
-that purpose, and SHOULD describe:
+A specification that defines a name field SHOULD consider whether it is
+useful for a publisher to be able to say that nothing is specified. If
+it is, the specification SHOULD use the empty name for that purpose, and
+SHOULD describe:
 
 * whether the empty name is a definitive statement that a consumer has
   to respect, as in a null MX, or a hint, as in an AliasMode SVCB
@@ -466,10 +466,10 @@ that is unaware of the distinction will misinterpret one of them.
 # Operational Considerations
 
 Software that accepts, stores, serves, transfers or displays DNS data
-needs to accept the empty name in a domain name field, unless the
-specification for that field prohibits it. This includes user interfaces
-and provisioning systems, which sometimes require names to have at least
-one label or to look like host names.
+needs to accept the empty name in a name field, unless the specification
+for that field prohibits it. This includes user interfaces and
+provisioning systems, which sometimes require names to have at least one
+label or to look like host names.
 
 Software that does not follow the general rule might look up addresses
 for the empty name. No address records exist at the root of the global
@@ -485,11 +485,11 @@ updates to the servers in the apex NS RRSet. An administrator who
 replaces the name of a dedicated server with an empty MNAME could see
 those servers receive updates that they did not receive before.
 
-A domain name field with an empty name can be surprising to people as
-well as to software. It is easy to misread "." as punctuation, and in a
-record with more than one such field it is easy to put it in the wrong
-one. Both of the following SOA records are syntactically valid. The
-first has an empty MNAME, and the second has an empty RNAME:
+A name field with an empty name can be surprising to people as well as
+to software. It is easy to misread "." as punctuation, and in a record
+with more than one such field it is easy to put it in the wrong one.
+Both of the following SOA records are syntactically valid. The first has
+an empty MNAME, and the second has an empty RNAME:
 
 ~~~
 example.org. 3600 IN SOA . hostmaster.example.org. (
