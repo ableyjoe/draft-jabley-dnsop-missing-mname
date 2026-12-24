@@ -1,0 +1,2173 @@
+<!DOCTYPE html>
+<html lang="en" class="Internet-Draft">
+<head>
+<meta charset="utf-8">
+<meta content="Common,Latin" name="scripts">
+<meta content="initial-scale=1.0" name="viewport">
+<title>The Empty Name in DNS Resource Record Data</title>
+<meta content="Joe Abley" name="author">
+<meta content="Peter Thomassen" name="author">
+<meta content='
+       Many DNS resource records include a field that contains a domain name,
+such as the name of a host. Several specifications use the empty name,
+written as a single ".", to say that there is no such thing to name.
+Others give the empty name a different meaning, or do not say what it
+means. 
+       This document describes a general rule for interpreting the empty name
+in such fields, which is that nothing is specified. It lists existing
+specifications that are consistent with the rule and those that are
+exceptions to it, and gives advice to the authors of future
+specifications, including those with good reason to do something
+different. 
+       This document also specifies the meaning of an empty name in the MNAME
+and RNAME fields of the SOA record. It updates RFC 1035 and RFC 2181 to
+allow those fields to be empty, and RFC 2136 to specify what a Dynamic
+Update client does when it finds an empty MNAME. 
+    ' name="description">
+<meta content="xml2rfc 3.35.0" name="generator">
+<meta content="dns" name="keyword">
+<meta content="empty name" name="keyword">
+<meta content="root" name="keyword">
+<meta content="draft-jabley-dnsop-empty-name-latest" name="ietf.draft">
+<!-- Generator version information:
+  xml2rfc 3.35.0
+    Python 3.14.10
+    ConfigArgParse 1.10.2
+    google-i18n-address 3.1.1
+    intervaltree 3.2.1
+    Jinja2 3.1.6
+    lxml 6.2.1
+    natsort 8.4.0
+    platformdirs 4.14.9
+    pycountry 24.6.1
+    PyYAML 6.0.4
+    requests 2.34.2
+    wcwidth 0.9.6
+-->
+<link href="draft-jabley-dnsop-empty-name.xml" rel="alternate" type="application/rfc+xml">
+<link href="#copyright" rel="license">
+<style type="text/css">@font-face {
+  font-family: 'Lora';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: local('Lora Italic'), local('Lora-Italic'), url('https://martinthomson.github.io/rfc-css/fonts/lora-italic-cyrillic-ext.woff2') format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C88, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: local('Lora Italic'), local('Lora-Italic'), url('https://martinthomson.github.io/rfc-css/fonts/lora-italic-cyrillic-ext.woff2') format('woff2');
+  unicode-range: U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: local('Lora Italic'), local('Lora-Italic'), url('https://martinthomson.github.io/rfc-css/fonts/lora-italic-vietnamese.woff2') format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+1EA0-1EF9, U+20AB;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: local('Lora Italic'), local('Lora-Italic'), url('https://martinthomson.github.io/rfc-css/fonts/lora-italic-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-024F, U+0259, U+1E00-1EFF, U+2020, U+20A0-20AB, U+20AD-20CF, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: local('Lora Italic'), local('Lora-Italic'), url('https://martinthomson.github.io/rfc-css/fonts/lora-italic-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: local('Lora Regular'), local('Lora-Regular'), url('https://martinthomson.github.io/rfc-css/fonts/lora-regular-cyrillic-ext.woff2') format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C88, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: local('Lora Regular'), local('Lora-Regular'), url('https://martinthomson.github.io/rfc-css/fonts/lora-regular-cyrillic.woff2') format('woff2');
+  unicode-range: U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: local('Lora Regular'), local('Lora-Regular'), url('https://martinthomson.github.io/rfc-css/fonts/lora-regular-vietnamese.woff2') format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+1EA0-1EF9, U+20AB;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: local('Lora Regular'), local('Lora-Regular'), url('https://martinthomson.github.io/rfc-css/fonts/lora-regular-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-024F, U+0259, U+1E00-1EFF, U+2020, U+20A0-20AB, U+20AD-20CF, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: local('Lora Regular'), local('Lora-Regular'), url('https://martinthomson.github.io/rfc-css/fonts/lora-regular-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: local('Lora Bold'), local('Lora-Bold'), url('https://martinthomson.github.io/rfc-css/fonts/lora-bold-cyrillic-ext.woff2') format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C88, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: local('Lora Bold'), local('Lora-Bold'), url('https://martinthomson.github.io/rfc-css/fonts/lora-bold-cyrillic.woff2') format('woff2');
+  unicode-range: U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: local('Lora Bold'), local('Lora-Bold'), url('https://martinthomson.github.io/rfc-css/fonts/lora-bold-vietnamese.woff2') format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+1EA0-1EF9, U+20AB;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: local('Lora Bold'), local('Lora-Bold'), url('https://martinthomson.github.io/rfc-css/fonts/lora-bold-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-024F, U+0259, U+1E00-1EFF, U+2020, U+20A0-20AB, U+20AD-20CF, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: local('Lora Bold'), local('Lora-Bold'), url('https://martinthomson.github.io/rfc-css/fonts/lora-bold-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: local('Lora SemiBold'), local('Lora-SemiBold'), url('https://martinthomson.github.io/rfc-css/fonts/lora-semibold-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Oxygen Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: local('Oxygen Mono'), local('OxygenMono-Regular'), url('https://martinthomson.github.io/rfc-css/fonts/oxygenmono-regular-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Oxygen Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: local('Oxygen Mono'), local('OxygenMono-Regular'), url('https://martinthomson.github.io/rfc-css/fonts/oxygenmono-regular-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Sofia Sans Semi Condensed';
+  font-style: italic;
+  font-weight: 1 1000;
+  src: url('https://martinthomson.github.io/rfc-css/fonts/sofiasanssemicondensed-italic-cyrillic-ext.woff2') format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+@font-face {
+  font-family: 'Sofia Sans Semi Condensed';
+  font-style: italic;
+  font-weight: 1 1000;
+  src: url('https://martinthomson.github.io/rfc-css/fonts/sofiasanssemicondensed-italic-cyrillic.woff2') format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: 'Sofia Sans Semi Condensed';
+  font-style: italic;
+  font-weight: 1 1000;
+  src: url('https://martinthomson.github.io/rfc-css/fonts/sofiasanssemicondensed-italic-greek.woff2') format('woff2');
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+@font-face {
+  font-family: 'Sofia Sans Semi Condensed';
+  font-style: italic;
+  font-weight: 1 1000;
+  src: url('https://martinthomson.github.io/rfc-css/fonts/sofiasanssemicondensed-italic-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Sofia Sans Semi Condensed';
+  font-style: italic;
+  font-weight: 1 1000;
+  src: url('https://martinthomson.github.io/rfc-css/fonts/sofiasanssemicondensed-italic-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Sofia Sans Semi Condensed';
+  font-style: normal;
+  font-weight: 1 1000;
+  src: url('https://martinthomson.github.io/rfc-css/fonts/sofiasanssemicondensed-regular-cyrillic-ext.woff2') format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+@font-face {
+  font-family: 'Sofia Sans Semi Condensed';
+  font-style: normal;
+  font-weight: 1 1000;
+  src: url('https://martinthomson.github.io/rfc-css/fonts/sofiasanssemicondensed-regular-cyrillic.woff2') format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: 'Sofia Sans Semi Condensed';
+  font-style: normal;
+  font-weight: 1 1000;
+  src: url('https://martinthomson.github.io/rfc-css/fonts/sofiasanssemicondensed-regular-greek.woff2') format('woff2');
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+@font-face {
+  font-family: 'Sofia Sans Semi Condensed';
+  font-style: normal;
+  font-weight: 1 1000;
+  src: url('https://martinthomson.github.io/rfc-css/fonts/sofiasanssemicondensed-regular-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Sofia Sans Semi Condensed';
+  font-style: normal;
+  font-weight: 1 1000;
+  src: url('https://martinthomson.github.io/rfc-css/fonts/sofiasanssemicondensed-regular-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+:root {
+  color-scheme: light dark;
+  --background-color: #fff;
+  --text-color: #222;
+  --title-color: #191919;
+  --link-color: #2a6496;
+  --highlight-color: #f9f9f9;
+  --line-color: #eee;
+  --pilcrow-weak: #ddd;
+  --pilcrow-strong: #bbb;
+  --small-font-size: 14.5px;
+  --font-mono: 'Oxygen Mono', monospace;
+  --font-title: "Sofia Sans Semi Condensed", sans-serif;
+  scrollbar-color: #bbb #eee;
+}
+body {
+  max-width: 600px;
+  margin: 75px auto;
+  padding: 0 5px;
+  color: var(--text-color);
+  background-color: var(--background-color);
+  font: 16px/22px "Lora", serif;
+  scroll-behavior: smooth;
+}
+
+.ears {
+  display: none;
+}
+
+/* headings */
+section {
+  clear: both;
+}
+.section-number {
+  padding-right: 0.5em;
+}
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-title);
+  font-weight: 680;
+  margin: 0.8em 0 0.3em;
+  font-size-adjust: 0.5;
+  color: var(--title-color);
+}
+h1 {
+  &#title {
+    font-size: 32px;
+    line-height: 40px;
+    clear: both;
+    margin: 1.5em 0 0.2em;
+  }
+  &#rfcnum {
+    margin: 1.5em 0 0.2em;
+    & + h1#title {
+      margin: 0.2em 0;
+    }
+  }
+}
+
+h1, h2, h3 {
+  font-size: 22px;
+  line-height: 27px;
+}
+h4, h5, h6 {
+  font-size: 20px;
+  line-height: 24px;
+}
+
+/* general structure */
+.author {
+  padding-bottom: 0.3em;
+  vertical-align: top;
+}
+#abstract+p {
+  font-size: 18px;
+  line-height: 24px;
+  & code, & samp, & tt {
+    font-size: 16px;
+    line-height: 0;
+  }
+}
+
+p {
+  padding: 0;
+  margin: 0.5em 0;
+  text-align: left;
+}
+div {
+  margin: 0;
+}
+.alignRight {
+  margin: 1em 0;
+  &.art-text {
+    background-color: var(--highlight-color);
+    border: 1px solid var(--line-color);
+    border-radius: 3px;
+    padding: 0.5em 1em 0;
+    margin-bottom: 0.5em;
+    & pre {
+      padding: 0;
+      width: auto;
+    }
+  }
+  & > *:first-child {
+    border: none;
+    margin: 0;
+    float: right;
+    clear: both;
+  }
+  & > *:nth-child(2) {
+    clear: both;
+    display: block;
+    border: none;
+  }
+}
+svg {
+  display: block;
+  /* font-family isn't space-separated, but =~ will have to do */
+  &[font-family~="monospace" i], & [font-family~="monospace" i] {
+    font-family: var(--font-mono);
+  }
+}
+.alignCenter {
+  margin: 1em 0;
+  &.art-text {
+    background-color: var(--highlight-color);
+    border: 1px solid var(--line-color);
+    border-radius: 3px;
+    padding: 0.5em 1em 0;
+    margin-bottom: 0.5em;
+    & pre {
+      padding: 0;
+      width: auto;
+    }
+  }
+  & > *:first-child {
+    border: none;
+    /* this isn't optimal, but it's an existence proof.  PrinceXML doesn't
+       support flexbox yet.
+    */
+    display: table;
+    margin: 0 auto;
+  }
+}
+
+/* lists */
+ol, ul {
+  padding: 0;
+  margin: 0 0 0.5em 2em;
+  & :is(ol, ul) {
+    margin-left: 1em;
+  }
+}
+li {
+  margin: 0 0 0.25em 0;
+}
+ul.empty, .ulEmpty {
+  list-style-type: none;
+  & li {
+    margin-top: 0.5em;
+  }
+}
+:is(ul, ol).compact, .ulCompact, .olCompact {
+  margin: 0 0 0 2em;
+  & li {
+    margin: 0;
+    & :first-child { margin-top: 0; }
+    & :last-child { margin-bottom: 0; }
+  }
+}
+
+/* definition lists */
+dl {
+  clear: left;
+  --indent: 3ch;
+  /* --indent: attr(indent ch); not supported in any browser, but we can dream */
+  &.olPercent {
+    --indent: 5ch;
+    & > dt {
+      min-width: calc(var(--indent) - 2ch);
+      float: none;
+    }
+  }
+
+  dl > dd > & {
+    margin-top: 0.5em;
+    margin-bottom: 0;
+  }
+
+  &:not(.dlNewline) > dt {
+    float: left;
+    margin-right: 2ch;
+    min-width: 8ch;
+  }
+  & > dd {
+    margin-bottom: .8em;
+    margin-left: var(--indent) !important; /* stupid element overrides */
+    min-height: 2ex;
+  }
+}
+:is(dl.compact, .dlCompact) > dd {
+  margin-bottom: 0;
+  & > :is(:first-child, .break:first-child + *) {
+    margin-top: 0;
+  }
+  & > :is(:last-child) {
+    margin-bottom: 0;
+  }
+}
+:is(dd, span).break {
+  display: none;
+}
+
+/* links */
+a {
+  text-decoration: none;
+  &[href] {
+    color: var(--link-color);
+    &:hover { text-decoration: underline; }
+    &.selfRef {
+      color: var(--text-color);
+      &:hover {
+        text-decoration: none;
+        background-color: var(--highlight-color);
+      }
+    }
+  }
+}
+.iref + a[href].internal {
+  color: var(--text-color);
+}
+a.xref:is(.cite, .auto), :is(#status-of-memo, #copyright) a {
+  white-space: nowrap;
+}
+
+/* Figures */
+tt, code, pre {
+  background-color: var(--highlight-color);
+  font: 14px/22px var(--font-mono);
+}
+tt, code {
+  /* changing the font for inline elements leads to different ascender
+     and descender heights; as we want to retain baseline alignment,
+     remove leading to avoid altering the final height of lines
+     note: this fails if these blocks take an entire line,
+     a different solution would be great */
+  line-height: 0;
+}
+:is(h1, h2, h3, h4, h5, h6) :is(tt, code) {
+  font-size: 84%;
+}
+pre {
+  border: 1px solid var(--line-color);
+  font-size: 13.5px;
+  line-height: 16px;
+  letter-spacing: -0.2px;
+  margin: 5px;
+  padding: 5px;
+}
+img {
+  max-width: 100%;
+}
+figure {
+  margin: 0.5em 0;
+  padding: 0;
+  & blockquote {
+    margin: 0.8em 0.4em 0.4em;
+  }
+}
+figcaption, caption {
+  font-style: italic;
+  margin: 0.5em 1.5em;
+  text-align: left;
+  caption-side: bottom;
+}
+@media screen {
+  /* Auto-collapse boilerplate. */
+  :is(#status-of-memo, #copyright) {
+    & p {
+      margin: -2px 0;
+      max-height: 0;
+      transition: max-height 2s ease, margin 0.5s ease 0.5s;
+      overflow: hidden;
+    }
+    &:hover p,
+    & h2:target ~ p {
+      margin: 0.5em 0;
+      max-height: 500px;
+      overflow: auto;
+    }
+  }
+  pre, svg {
+    display: inline-block;
+    /* In the horizontal direction, sometimes people make over-sized figures.
+       Scrollbars for those is therefore necessary: auto adds them as necessary..
+       In the vertical direction, the line-height can combine with the font
+       asender/descender height to produce scrollbars: hidden avoids that. */
+    overflow: auto hidden;
+  }
+  pre {
+    max-width: 100%;
+    width: calc(100% - 22px - 1em);
+  }
+  svg {
+    max-width: calc(100% - 22px - 1em);
+  }
+  figure pre {
+    display: block;
+    width: calc(100% - 25px);
+  }
+  :is(pre, svg) + .pilcrow {
+    display: inline-block;
+    vertical-align: text-bottom;
+    padding-bottom: 8px;
+  }
+}
+
+/* aside, blockquote */
+aside, blockquote {
+  margin-left: 0;
+  padding: 0 2em;
+  font-style: italic;
+}
+blockquote {
+  margin: 1em 0;
+  border-left: 2px var(--pilcrow-strong) solid;
+}
+cite {
+  display: block;
+  text-align: right;
+  font-style: italic;
+}
+
+/* tables */
+table {
+  width: auto;
+  max-width: 100%;
+  margin: 0 0 1em;
+  border-collapse: collapse;
+  &.right { margin-left: auto; }
+  &.center { margin-left: auto; margin-right: auto; }
+  &.left { margin-right: auto; }
+  & .text-left { text-align: left; }
+  & .text-center { text-align: center; }
+  & .text-right { text-align: right; }
+  & caption {
+    margin: 0;
+    padding: 3px 0 3px 1em;
+  }
+  & p { margin: 0; }
+}
+
+thead, tbody {
+  border: 1px solid var(--line-color);
+}
+th, td {
+  text-align: left;
+  vertical-align: top;
+  padding: 5px 10px;
+}
+th {
+  background-color: var(--line-color);
+}
+:is(tr:nth-child(2n), thead+tbody > tr:nth-child(2n+1)) > td {
+  background-color: var(--background-color);
+}
+:is(tr:nth-child(2n+1), thead+tbody > tr:nth-child(2n)) > td {
+  background-color: var(--highlight-color);
+}
+
+/* pilcrow */
+a.pilcrow {
+  margin-left: 3px;
+  opacity: 0.2;
+  user-select: none;
+  &[href] {
+    color: var(--pilcrow-weak);
+    &:hover { text-decoration: none; }
+  }
+  @media not print {
+    :hover > &, &:focus {
+      opacity: 1;
+    }
+    &[href]:hover {
+      color: var(--pilcrow-strong);
+      background-color: transparent;
+    }
+  }
+  @media print {
+    display: none;
+  }
+}
+
+/* misc */
+hr {
+  border: 0;
+  border-top: 1px solid var(--line-color);
+}
+.bcp14 {
+  font-variant: small-caps;
+  font-weight: 600;
+  font-size: var(--small-font-size);
+}
+.role {
+  font-variant: all-small-caps;
+}
+sub, sup {
+  line-height: 1;
+  font-size: 80%;
+}
+
+/* info block */
+#identifiers {
+  margin: 0;
+  font-size: var(--small-font-size);
+  line-height: 18px;
+  --identifier-width: 15ch;
+  & dt {
+    width: var(--identifier-width);
+    min-width: var(--identifier-width);
+    clear: left;
+    float: left;
+    text-align: right;
+    margin-right: 1ch;
+  }
+  & dd {
+    margin: 0;
+    margin-left: calc(1em + var(--identifier-width)) !important;
+    min-width: 5em;
+  }
+  & .authors {
+    & .author {
+      display: inline-block;
+      margin-right: 1.5em;
+    }
+    & .org {
+      font-style: italic;
+    }
+  }
+}
+
+/* The prepared/rendered info at the very bottom of the page */
+.docInfo {
+  color: #999;
+  font-size: 0.9em;
+  font-style: italic;
+  margin-top: 2em;
+  & .prepared {
+    float: right;
+  }
+}
+
+/* table of contents */
+#toc {
+  padding: 0.75em 0 2em 0;
+  margin-bottom: 1em;
+
+  & nav {
+    & ul {
+      margin: 0 0.5em 0 0;
+      padding: 0;
+      list-style: none;
+    }
+    & li {
+      line-height: 1.3em;
+      margin: 2px 0;
+      padding-left: 1.2em;
+      text-indent: -1.2em;
+    }
+  }
+  & a.xref {
+    white-space: normal;
+  }
+}
+
+.references {
+  & > dt {
+    text-align: right;
+    font-weight: bold;
+    min-width: 10ch;
+    margin-right: 1.5ch;
+    &:target::before {
+      content: "⇒";
+      margin: 0 10px 0 -25px;
+    }
+  }
+  & > dd {
+    margin-left: 12ch !important;
+    overflow: visible;
+    & .refInstance {
+      margin-bottom: 0.8em;
+    }
+    & .ascii {
+      margin-bottom: 0.25em;
+    }
+  }
+}
+
+#rfc\.index\.index + ul {
+  margin-left: 0;
+}
+
+/* authors */
+address.vcard {
+  font-style: normal;
+  max-width: 20em;
+  margin: 1em auto 1em 0;
+
+  & .nameRole {
+    font-weight: 700;
+    margin-left: 0;
+  }
+  & .label {
+    margin: 0.5em 0;
+  }
+  & .type {
+    display: none;
+  }
+  & .alternative-contact {
+    margin: 0.5em 0 0.25em 0;
+  }
+  & .non-ascii {
+    margin: 0 0 0 2em;
+  }
+  & div.left {
+    text-align: left;
+  }
+  & div.right {
+    text-align: right;
+  }
+}
+
+hr.addr {
+  border-top: 1px dashed;
+  margin: 0;
+  color: #ddd;
+  max-width: calc(100% - 16px);
+}
+@media (min-width: 500px) {
+  #authors-addresses {
+    & > section {
+      column-count: 2;
+      column-gap: 20px;
+    }
+    & > section > h2 {
+      column-span: all;
+    }
+    /* hack for break-inside: avoid-column */
+    & address {
+      display: inline-block;
+      break-inside: avoid-column;
+    }
+  }
+}
+
+/* Comments */
+.rfcEditorRemove {
+  & p:first-of-type {
+    font-style: italic;
+  }
+}
+.cref {
+  background-color: rgba(249, 232, 105, 0.3);
+  padding: 2px 4px;
+}
+.crefSource {
+  font-style: italic;
+}
+
+@media screen {
+  #toc {
+    & nav {
+      font-family: var(--font-title);
+      font-weight: 360;
+      & > ul { margin-bottom: 2em; }
+      & ul {
+        margin: 0 0 0 4px;
+        & :is(p, li) {
+          margin: 2px 0;
+        }
+      }
+    }
+    & a.toplink {
+      float: right;
+    }
+  }
+}
+@media not screen {
+  #toc a.toplink {
+    display: none;
+  }
+}
+
+
+/* TOC layout for smaller screens */
+@media screen and (max-width: 929px) {
+  #toc {
+    position: fixed;
+    z-index: 2;
+    top: 0;
+    right: 0;
+    padding: 1px 0 0 0;
+    margin: 0;
+    border-bottom: 1px solid #ccc;
+    opacity: 0.6;
+    & h2 {
+      margin: 0;
+      padding: 2px 0 2px 6px;
+      padding-right: 1em;
+      font-size: 18px;
+      line-height: 24px;
+      min-width: 190px;
+      text-align: right;
+      background-color: #444;
+      color: white;
+      cursor: pointer;
+      &::before { /* css hamburger */
+        float: right;
+        position: relative;
+        width: 1em;
+        height: 1px;
+        left: -164px;
+        margin: 8px 0 0 0;
+        background: white none repeat scroll 0 0;
+        box-shadow: 0 4px 0 0 white, 0 8px 0 0 white;
+        content: "";
+      }
+    }
+    & nav {
+      display: none;
+      background-color: var(--background-color);
+      padding: 0.5em 1em 1em;
+      overflow: auto;
+      overscroll-behavior: contain;
+      height: calc(100vh - 48px);
+      border-left: 1px solid #ddd;
+    }
+    &.active {
+      opacity: 1;
+      & nav { display: block; }
+    }
+    /* Make the collapsed ToC header render white on gray also when it's a link */
+    & h2 a,
+    & h2 a:is(:link, :focus, :hover),
+    & a.toplink,
+    & a.toplink:hover {
+      color: white;
+      background-color: #444;
+      text-decoration: none;
+    }
+    & a.toplink {
+      margin: 2px 0.5em 0;
+    }
+  }
+}
+
+/* TOC layout for wide screens */
+@media screen and (min-width: 930px) {
+  body {
+    padding-right: 360px;
+    padding-right: calc(min(180px + 20%, 500px));
+  }
+  #toc {
+    position: fixed;
+    bottom: 0;
+    right: 0;
+    right: calc(50vw - 480px);
+    width: 312px;
+    margin: 0;
+    padding: 0;
+    z-index: 1;
+    & h2 {
+      margin: 0;
+      padding: 0.25em 1em 1em 0;
+    }
+    & nav {
+      display: block;
+      height: calc(90vh - 84px);
+      bottom: 0;
+      padding: 0.5em 0 2em;
+      overflow: auto;
+      overscroll-behavior: contain;
+      scrollbar-width: thin;
+    }
+    & a.toplink {
+      margin: 8px 0.5em 0;
+    }
+  }
+  img { /* future proofing */
+    max-width: 100%;
+    height: auto;
+  }
+}
+
+/* pagination */
+@media print {
+  body {
+    width: 100%;
+  }
+  p {
+    orphans: 3;
+    widows: 3;
+  }
+  #n-copyright-notice {
+    border-bottom: none;
+  }
+  #toc {
+    page-break-before: always;
+    border-top: none;
+    padding-top: 0;
+  }
+  #n-introduction {
+    page-break-before: always;
+  }
+  figure, pre, .vcard {
+    page-break-inside: avoid;
+  }
+  h1, h2, h3, h4, h5, h6 {
+    page-break-after: avoid;
+  }
+  :is(h2, h3, h4, h5, h6)+*, dd {
+    page-break-before: avoid;
+  }
+  pre {
+    white-space: pre-wrap;
+    word-wrap: break-word;
+    font-size: 10pt;
+  }
+  table {
+    border: 1px solid #ddd;
+  }
+  td {
+    border-top: 1px solid #ddd;
+  }
+}
+
+@page :first {
+  padding-top: 0;
+  @top-left {
+    content: normal;
+    border: none;
+  }
+  @top-center {
+    content: normal;
+    border: none;
+  }
+  @top-right {
+    content: normal;
+    border: none;
+  }
+}
+
+@page {
+  size: A4;
+  margin-bottom: 45mm;
+  padding-top: 20px;
+}
+
+/* Dark mode. */
+@media (prefers-color-scheme: dark) {
+:root {
+  --background-color: #121212;
+  --text-color: #f0f0f0;
+  --title-color: #fff;
+  --link-color: #4da4f0;
+  --highlight-color: #282828;
+  --line-color: #444;
+  --pilcrow-weak: #444;
+  --pilcrow-strong: #666;
+  scrollbar-color: #777 #333;
+}
+}
+
+/* SVG Trick: a prefix match works because only black and white are allowed */
+svg {
+  & :is([stroke="black"], [stroke^="#000"]) {
+    stroke: var(--text-color);
+  }
+  & :is([stroke="white"], [stroke^="#fff"]) {
+    stroke: var(--background-color);
+  }
+  & :is([fill="black"], [fill^="#000"], :not([fill], [fill] *)) {
+    fill: var(--text-color);
+  }
+  & :is([fill="white"], [fill^="#fff"]) {
+    fill: var(--background-color);
+  }
+}
+</style>
+
+</head>
+<body class="xml2rfc">
+<table class="ears">
+<thead><tr>
+<td class="left">Internet-Draft</td>
+<td class="center">The Empty Name in the DNS</td>
+<td class="right">December 2026</td>
+</tr></thead>
+<tfoot><tr>
+<td class="left">Abley &amp; Thomassen</td>
+<td class="center">Expires 27 June 2027</td>
+<td class="right">[Page]</td>
+</tr></tfoot>
+</table>
+<div id="external-metadata" class="document-information"></div>
+<div id="internal-metadata" class="document-information">
+<dl id="identifiers">
+<dt class="label-workgroup">Workgroup:</dt>
+<dd class="workgroup">Domain Name System Operations</dd>
+<dt class="label-internet-draft">Internet-Draft:</dt>
+<dd class="internet-draft">draft-jabley-dnsop-empty-name-latest</dd>
+<dt class="label-updates">Updates:</dt>
+<dd class="updates">
+<a href="https://www.rfc-editor.org/rfc/rfc1035" class="eref">1035</a>, <a href="https://www.rfc-editor.org/rfc/rfc2136" class="eref">2136</a>, <a href="https://www.rfc-editor.org/rfc/rfc2181" class="eref">2181</a> (if approved)</dd>
+<dt class="label-published">Published:</dt>
+<dd class="published">
+<time datetime="2026-12-24" class="published">24 December 2026</time>
+    </dd>
+<dt class="label-intended-status">Intended Status:</dt>
+<dd class="intended-status">Standards Track</dd>
+<dt class="label-expires">Expires:</dt>
+<dd class="expires"><time datetime="2027-06-27">27 June 2027</time></dd>
+<dt class="label-authors">Authors:</dt>
+<dd class="authors">
+<div class="author">
+      <div class="author-name">J. Abley</div>
+<div class="org">Cloudflare</div>
+</div>
+<div class="author">
+      <div class="author-name">P. Thomassen</div>
+<div class="org">deSEC, Secure Systems Engineering</div>
+</div>
+</dd>
+</dl>
+</div>
+<h1 id="title">The Empty Name in DNS Resource Record Data</h1>
+<section id="section-abstract">
+      <h2 id="abstract"><a href="#abstract" class="selfRef">Abstract</a></h2>
+<p id="section-abstract-1">Many DNS resource records include a field that contains a domain name,
+such as the name of a host. Several specifications use the empty name,
+written as a single ".", to say that there is no such thing to name.
+Others give the empty name a different meaning, or do not say what it
+means.<a href="#section-abstract-1" class="pilcrow">¶</a></p>
+<p id="section-abstract-2">This document describes a general rule for interpreting the empty name
+in such fields, which is that nothing is specified. It lists existing
+specifications that are consistent with the rule and those that are
+exceptions to it, and gives advice to the authors of future
+specifications, including those with good reason to do something
+different.<a href="#section-abstract-2" class="pilcrow">¶</a></p>
+<p id="section-abstract-3">This document also specifies the meaning of an empty name in the MNAME
+and RNAME fields of the SOA record. It updates RFC 1035 and RFC 2181 to
+allow those fields to be empty, and RFC 2136 to specify what a Dynamic
+Update client does when it finds an empty MNAME.<a href="#section-abstract-3" class="pilcrow">¶</a></p>
+</section>
+<section class="note rfcEditorRemove" id="section-note.1">
+      <h2 id="name-about-this-document">
+<a href="#name-about-this-document" class="section-name selfRef">About This Document</a>
+      </h2>
+<p id="section-note.1-1">This note is to be removed before publishing as an RFC.<a href="#section-note.1-1" class="pilcrow">¶</a></p>
+<p id="section-note.1-2">
+        Status information for this document may be found at <span><a href="https://datatracker.ietf.org/doc/draft-jabley-dnsop-empty-name/">https://datatracker.ietf.org/doc/draft-jabley-dnsop-empty-name/</a></span>.<a href="#section-note.1-2" class="pilcrow">¶</a></p>
+<p id="section-note.1-3">
+        Discussion of this document takes place on the
+        Domain Name System Operations Working Group mailing list (<span><a href="mailto:dnsop@ietf.org">mailto:dnsop@ietf.org</a></span>),
+        which is archived at <span><a href="https://mailarchive.ietf.org/arch/browse/dnsop/">https://mailarchive.ietf.org/arch/browse/dnsop/</a></span>.
+        Subscribe at <span><a href="https://www.ietf.org/mailman/listinfo/dnsop/">https://www.ietf.org/mailman/listinfo/dnsop/</a></span>.<a href="#section-note.1-3" class="pilcrow">¶</a></p>
+<p id="section-note.1-4">Source for this draft and an issue tracker can be found at
+        <span><a href="https://github.com/draft-jabley/draft-jabley-dnsop-empty-name">https://github.com/draft-jabley/draft-jabley-dnsop-empty-name</a></span>.<a href="#section-note.1-4" class="pilcrow">¶</a></p>
+</section>
+<div id="status-of-memo">
+<section id="section-boilerplate.1">
+        <h2 id="name-status-of-this-memo">
+<a href="#name-status-of-this-memo" class="section-name selfRef">Status of This Memo</a>
+        </h2>
+<p id="section-boilerplate.1-1">
+        This Internet-Draft is submitted in full conformance with the
+        provisions of BCP 78 and BCP 79.<a href="#section-boilerplate.1-1" class="pilcrow">¶</a></p>
+<p id="section-boilerplate.1-2">
+        Internet-Drafts are working documents of the Internet Engineering Task
+        Force (IETF). Note that other groups may also distribute working
+        documents as Internet-Drafts. The list of current Internet-Drafts is
+        at <span><a href="https://datatracker.ietf.org/drafts/current/">https://datatracker.ietf.org/drafts/current/</a></span>.<a href="#section-boilerplate.1-2" class="pilcrow">¶</a></p>
+<p id="section-boilerplate.1-3">
+        Internet-Drafts are draft documents valid for a maximum of six months
+        and may be updated, replaced, or obsoleted by other documents at any
+        time. It is inappropriate to use Internet-Drafts as reference
+        material or to cite them other than as "work in progress."<a href="#section-boilerplate.1-3" class="pilcrow">¶</a></p>
+<p id="section-boilerplate.1-4">
+        This Internet-Draft will expire on 27 June 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="copyright">
+<section id="section-boilerplate.2">
+        <h2 id="name-copyright-notice">
+<a href="#name-copyright-notice" class="section-name selfRef">Copyright Notice</a>
+        </h2>
+<p id="section-boilerplate.2-1">
+            Copyright (c) 2026 IETF Trust and the persons identified as the
+            document authors. All rights reserved.<a href="#section-boilerplate.2-1" class="pilcrow">¶</a></p>
+<p id="section-boilerplate.2-2">
+            This document is subject to BCP 78 and the IETF Trust's Legal
+            Provisions Relating to IETF Documents
+            (<span><a href="https://trustee.ietf.org/license-info">https://trustee.ietf.org/license-info</a></span>) in effect on the date of
+            publication of this document. Please review these documents
+            carefully, as they describe your rights and restrictions with
+            respect to this document. Code Components extracted from this
+            document must include Revised BSD License text as described in
+            Section 4.e of the Trust Legal Provisions and are provided without
+            warranty as described in the Revised BSD License.<a href="#section-boilerplate.2-2" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="toc">
+<section id="section-toc.1">
+        <a href="#" onclick="scroll(0,0)" class="toplink">▲</a><h2 id="name-table-of-contents">
+<a href="#name-table-of-contents" class="section-name selfRef">Table of Contents</a>
+        </h2>
+<nav class="toc"><ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.1">
+            <p id="section-toc.1-1.1.1" class="keepWithNext"><a href="#section-1" class="auto internal xref">1</a>.  <a href="#name-introduction" class="internal xref">Introduction</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.2">
+            <p id="section-toc.1-1.2.1" class="keepWithNext"><a href="#section-2" class="auto internal xref">2</a>.  <a href="#name-conventions-and-definitions" class="internal xref">Conventions and Definitions</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.3">
+            <p id="section-toc.1-1.3.1" class="keepWithNext"><a href="#section-3" class="auto internal xref">3</a>.  <a href="#name-the-general-rule" class="internal xref">The General Rule</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.4">
+            <p id="section-toc.1-1.4.1"><a href="#section-4" class="auto internal xref">4</a>.  <a href="#name-existing-uses-consistent-wi" class="internal xref">Existing Uses Consistent with the General Rule</a></p>
+<ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.4.2.1">
+                <p id="section-toc.1-1.4.2.1.1"><a href="#section-4.1" class="auto internal xref">4.1</a>.  <a href="#name-srv" class="internal xref">SRV</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.4.2.2">
+                <p id="section-toc.1-1.4.2.2.1"><a href="#section-4.2" class="auto internal xref">4.2</a>.  <a href="#name-mx" class="internal xref">MX</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.4.2.3">
+                <p id="section-toc.1-1.4.2.3.1"><a href="#section-4.3" class="auto internal xref">4.3</a>.  <a href="#name-svcb-and-https-in-aliasmode" class="internal xref">SVCB and HTTPS in AliasMode</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.4.2.4">
+                <p id="section-toc.1-1.4.2.4.1"><a href="#section-4.4" class="auto internal xref">4.4</a>.  <a href="#name-rp" class="internal xref">RP</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.4.2.5">
+                <p id="section-toc.1-1.4.2.5.1"><a href="#section-4.5" class="auto internal xref">4.5</a>.  <a href="#name-ns" class="internal xref">NS</a></p>
+</li>
+            </ul>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.5">
+            <p id="section-toc.1-1.5.1"><a href="#section-5" class="auto internal xref">5</a>.  <a href="#name-exceptions-to-the-general-r" class="internal xref">Exceptions to the General Rule</a></p>
+<ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.5.2.1">
+                <p id="section-toc.1-1.5.2.1.1"><a href="#section-5.1" class="auto internal xref">5.1</a>.  <a href="#name-a-default-value" class="internal xref">A Default Value</a></p>
+<ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.5.2.1.2.1">
+                    <p id="section-toc.1-1.5.2.1.2.1.1"><a href="#section-5.1.1" class="auto internal xref">5.1.1</a>.  <a href="#name-svcb-and-https-in-servicemo" class="internal xref">SVCB and HTTPS in ServiceMode</a></p>
+</li>
+                  <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.5.2.1.2.2">
+                    <p id="section-toc.1-1.5.2.1.2.2.1"><a href="#section-5.1.2" class="auto internal xref">5.1.2</a>.  <a href="#name-minfo" class="internal xref">MINFO</a></p>
+</li>
+                </ul>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.5.2.2">
+                <p id="section-toc.1-1.5.2.2.1"><a href="#section-5.2" class="auto internal xref">5.2</a>.  <a href="#name-a-field-that-is-not-in-use" class="internal xref">A Field That Is Not in Use</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.5.2.3">
+                <p id="section-toc.1-1.5.2.3.1"><a href="#section-5.3" class="auto internal xref">5.3</a>.  <a href="#name-fields-in-which-the-empty-na" class="internal xref">Fields in Which the Empty Name Is Not Allowed</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.5.2.4">
+                <p id="section-toc.1-1.5.2.4.1"><a href="#section-5.4" class="auto internal xref">5.4</a>.  <a href="#name-fields-that-contain-names-f" class="internal xref">Fields That Contain Names for Other Purposes</a></p>
+</li>
+            </ul>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.6">
+            <p id="section-toc.1-1.6.1"><a href="#section-6" class="auto internal xref">6</a>.  <a href="#name-the-empty-name-in-soa-recor" class="internal xref">The Empty Name in SOA Records</a></p>
+<ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.6.2.1">
+                <p id="section-toc.1-1.6.2.1.1"><a href="#section-6.1" class="auto internal xref">6.1</a>.  <a href="#name-mname" class="internal xref">MNAME</a></p>
+<ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.6.2.1.2.1">
+                    <p id="section-toc.1-1.6.2.1.2.1.1"><a href="#section-6.1.1" class="auto internal xref">6.1.1</a>.  <a href="#name-dynamic-update-clients" class="internal xref">Dynamic Update Clients</a></p>
+</li>
+                  <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.6.2.1.2.2">
+                    <p id="section-toc.1-1.6.2.1.2.2.1"><a href="#section-6.1.2" class="auto internal xref">6.1.2</a>.  <a href="#name-dns-notify" class="internal xref">DNS NOTIFY</a></p>
+</li>
+                </ul>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.6.2.2">
+                <p id="section-toc.1-1.6.2.2.1"><a href="#section-6.2" class="auto internal xref">6.2</a>.  <a href="#name-rname" class="internal xref">RNAME</a></p>
+</li>
+            </ul>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.7">
+            <p id="section-toc.1-1.7.1"><a href="#section-7" class="auto internal xref">7</a>.  <a href="#name-updates-to-other-specificat" class="internal xref">Updates to Other Specifications</a></p>
+<ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.7.2.1">
+                <p id="section-toc.1-1.7.2.1.1"><a href="#section-7.1" class="auto internal xref">7.1</a>.  <a href="#name-rfc-1035" class="internal xref">RFC 1035</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.7.2.2">
+                <p id="section-toc.1-1.7.2.2.1"><a href="#section-7.2" class="auto internal xref">7.2</a>.  <a href="#name-rfc-2136" class="internal xref">RFC 2136</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.7.2.3">
+                <p id="section-toc.1-1.7.2.3.1"><a href="#section-7.3" class="auto internal xref">7.3</a>.  <a href="#name-rfc-2181" class="internal xref">RFC 2181</a></p>
+</li>
+            </ul>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.8">
+            <p id="section-toc.1-1.8.1"><a href="#section-8" class="auto internal xref">8</a>.  <a href="#name-advice-for-future-specifica" class="internal xref">Advice for Future Specifications</a></p>
+<ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.8.2.1">
+                <p id="section-toc.1-1.8.2.1.1"><a href="#section-8.1" class="auto internal xref">8.1</a>.  <a href="#name-following-the-general-rule" class="internal xref">Following the General Rule</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.8.2.2">
+                <p id="section-toc.1-1.8.2.2.1"><a href="#section-8.2" class="auto internal xref">8.2</a>.  <a href="#name-departing-from-the-general-" class="internal xref">Departing from the General Rule</a></p>
+</li>
+            </ul>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.9">
+            <p id="section-toc.1-1.9.1"><a href="#section-9" class="auto internal xref">9</a>.  <a href="#name-operational-considerations" class="internal xref">Operational Considerations</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.10">
+            <p id="section-toc.1-1.10.1"><a href="#section-10" class="auto internal xref">10</a>. <a href="#name-security-considerations" class="internal xref">Security Considerations</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.11">
+            <p id="section-toc.1-1.11.1"><a href="#section-11" class="auto internal xref">11</a>. <a href="#name-iana-considerations" class="internal xref">IANA Considerations</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.12">
+            <p id="section-toc.1-1.12.1"><a href="#section-12" class="auto internal xref">12</a>. <a href="#name-references" class="internal xref">References</a></p>
+<ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.12.2.1">
+                <p id="section-toc.1-1.12.2.1.1"><a href="#section-12.1" class="auto internal xref">12.1</a>.  <a href="#name-normative-references" class="internal xref">Normative References</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.12.2.2">
+                <p id="section-toc.1-1.12.2.2.1"><a href="#section-12.2" class="auto internal xref">12.2</a>.  <a href="#name-informative-references" class="internal xref">Informative References</a></p>
+</li>
+            </ul>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.13">
+            <p id="section-toc.1-1.13.1"><a href="#appendix-A" class="auto internal xref">Appendix A</a>.  <a href="#name-change-history" class="internal xref">Change History</a></p>
+<ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.13.2.1">
+                <p id="section-toc.1-1.13.2.1.1"><a href="#appendix-A.1" class="auto internal xref">A.1</a>.  <a href="#name-draft-jabley-dnsop-empty-na" class="internal xref">draft-jabley-dnsop-empty-name-00</a></p>
+</li>
+            </ul>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.14">
+            <p id="section-toc.1-1.14.1"><a href="#appendix-B" class="auto internal xref"></a><a href="#name-acknowledgments" class="internal xref">Acknowledgments</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.15">
+            <p id="section-toc.1-1.15.1"><a href="#appendix-C" class="auto internal xref"></a><a href="#name-authors-addresses" class="internal xref">Authors' Addresses</a></p>
+</li>
+        </ul>
+</nav>
+</section>
+</div>
+<div id="introduction">
+<section id="section-1">
+      <h2 id="name-introduction">
+<a href="#section-1" class="section-number selfRef">1. </a><a href="#name-introduction" class="section-name selfRef">Introduction</a>
+      </h2>
+<p id="section-1-1">The data in many DNS resource records <span>[<a href="#RFC1035" class="cite xref">RFC1035</a>]</span> include domain
+names that point at something else: a mail exchanger, a nameserver,
+the host that provides a service. Sometimes it is useful to be able
+to say explicitly that there is nothing to point at.<a href="#section-1-1" class="pilcrow">¶</a></p>
+<p id="section-1-2">The DNS has no general way to say this. A field that holds a domain
+name must hold some domain name, and the wire format has no separate
+representation of a missing value. The shortest name that can be
+encoded is the name of the root, which consists of a single,
+zero-length label. The root is not a valid name for a host, and so a
+number of specifications have used it to mean that there is no host.
+Each has done so independently.<a href="#section-1-2" class="pilcrow">¶</a></p>
+<p id="section-1-3">The result is a convention that is widely followed but not written
+down. That has some undesirable consequences:<a href="#section-1-3" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="section-1-4.1">
+          <p id="section-1-4.1.1">Authors of new specifications have to discover the convention for
+themselves, and some have chosen a different approach.<a href="#section-1-4.1.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="section-1-4.2">
+          <p id="section-1-4.2.1">Some fields have no documented meaning for the empty name, even
+though it is used in them.<a href="#section-1-4.2.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="section-1-4.3">
+          <p id="section-1-4.3.1">Some software treats the empty name as the name of a host, and
+tries to find addresses for it.<a href="#section-1-4.3.1" class="pilcrow">¶</a></p>
+</li>
+      </ul>
+<p id="section-1-5">This document describes the convention as a general rule (<a href="#rule" class="auto internal xref">Section 3</a>),
+and lists the existing specifications that are consistent with it
+(<a href="#consistent" class="auto internal xref">Section 4</a>) and those that are not (<a href="#exceptions" class="auto internal xref">Section 5</a>). It applies
+the rule to two fields for which no meaning had been specified, the MNAME
+and RNAME fields of the SOA record (<a href="#soa" class="auto internal xref">Section 6</a>), and provides advice for future specifications (<a href="#future" class="auto internal xref">Section 8</a>).<a href="#section-1-5" class="pilcrow">¶</a></p>
+<p id="section-1-6">This document does not change the meaning of the empty name in any
+field for which another specification has defined one. It updates
+<span>[<a href="#RFC1035" class="cite xref">RFC1035</a>]</span>, <span>[<a href="#RFC2136" class="cite xref">RFC2136</a>]</span> and <span>[<a href="#RFC2181" class="cite xref">RFC2181</a>]</span> as described in <a href="#updates" class="auto internal xref">Section 7</a>.<a href="#section-1-6" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="conventions-and-definitions">
+<section id="section-2">
+      <h2 id="name-conventions-and-definitions">
+<a href="#section-2" class="section-number selfRef">2. </a><a href="#name-conventions-and-definitions" class="section-name selfRef">Conventions and Definitions</a>
+      </h2>
+<p id="section-2-1">The key words "<span class="bcp14">MUST</span>", "<span class="bcp14">MUST NOT</span>", "<span class="bcp14">REQUIRED</span>", "<span class="bcp14">SHALL</span>", "<span class="bcp14">SHALL NOT</span>", "<span class="bcp14">SHOULD</span>", "<span class="bcp14">SHOULD NOT</span>", "<span class="bcp14">RECOMMENDED</span>", "<span class="bcp14">NOT RECOMMENDED</span>",
+"<span class="bcp14">MAY</span>", and "<span class="bcp14">OPTIONAL</span>" in this document are to be interpreted as
+described in BCP 14 <span>[<a href="#RFC2119" class="cite xref">RFC2119</a>]</span> <span>[<a href="#RFC8174" class="cite xref">RFC8174</a>]</span> when, and only when, they
+appear in all capitals, as shown here.<a href="#section-2-1" class="pilcrow">¶</a></p>
+<p id="section-2-2">This document uses DNS terminology as described in <span>[<a href="#RFC9499" class="cite xref">RFC9499</a>]</span>. It
+also uses the following terms:<a href="#section-2-2" class="pilcrow">¶</a></p>
+<span class="break"></span><dl class="dlParallel" id="section-2-3">
+        <dt id="section-2-3.1">Empty name:</dt>
+        <dd style="margin-left: 1.5em" id="section-2-3.2">
+          <p id="section-2-3.2.1">The domain name that consists only of the zero-length label of the
+root. It is encoded in wire format as a single octet with value
+zero, and written in presentation format as ".".<a href="#section-2-3.2.1" class="pilcrow">¶</a></p>
+</dd>
+        <dd class="break"></dd>
+<dt id="section-2-3.3">Name field:</dt>
+        <dd style="margin-left: 1.5em" id="section-2-3.4">
+          <p id="section-2-3.4.1">A field in the RDATA of a resource record whose contents are
+syntactically a domain name. The name might be that of a host, a
+service or a mailbox, for example, but it does not have to be. The
+EXCHANGE field of an MX record is an example. For clarity, note that
+this is different from the use of NAME to mean the owner name of a
+resource record in <span><a href="https://rfc-editor.org/rfc/rfc1035#section-3.2.1" class="relref">Section 3.2.1</a> of [<a href="#RFC1035" class="cite xref">RFC1035</a>]</span>.<a href="#section-2-3.4.1" class="pilcrow">¶</a></p>
+</dd>
+      <dd class="break"></dd>
+</dl>
+</section>
+</div>
+<div id="rule">
+<section id="section-3">
+      <h2 id="name-the-general-rule">
+<a href="#section-3" class="section-number selfRef">3. </a><a href="#name-the-general-rule" class="section-name selfRef">The General Rule</a>
+      </h2>
+<p id="section-3-1">An empty name in a name field means that nothing is specified: the
+publisher of the record is stating that there is no domain name to
+provide for the purpose that the field serves.<a href="#section-3-1" class="pilcrow">¶</a></p>
+<p id="section-3-2">This rule applies unless a specification gives the empty name some other
+meaning in a particular field, or the name of the root is meaningful in
+that field in its own right, as described in <a href="#names" class="auto internal xref">Section 5.4</a>.<a href="#section-3-2" class="pilcrow">¶</a></p>
+<p id="section-3-3">Software that uses the value of a name field to which this rule applies
+<span class="bcp14">MUST NOT</span> treat an empty name in that field as the name of a host. In
+particular, it <span class="bcp14">MUST NOT</span> look up addresses for the empty name, or attempt
+to connect to any address that is found by doing so.<a href="#section-3-3" class="pilcrow">¶</a></p>
+<p id="section-3-4">The rule says only that nothing has been specified. It does not say why,
+or what the consumer of the record ought to do next. In particular, it
+does not by itself mean that:<a href="#section-3-4" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="section-3-5.1">
+          <p id="section-3-5.1.1">the function concerned is unavailable by any other means;<a href="#section-3-5.1.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="section-3-5.2">
+          <p id="section-3-5.2.1">a consumer is prohibited from using some other method to find a
+host or service; or<a href="#section-3-5.2.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="section-3-5.3">
+          <p id="section-3-5.3.1">other records in the same RRSet are to be ignored.<a href="#section-3-5.3.1" class="pilcrow">¶</a></p>
+</li>
+      </ul>
+<p id="section-3-6">A specification for a particular field can say any of these things,
+and some do.<a href="#section-3-6" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="consistent">
+<section id="section-4">
+      <h2 id="name-existing-uses-consistent-wi">
+<a href="#section-4" class="section-number selfRef">4. </a><a href="#name-existing-uses-consistent-wi" class="section-name selfRef">Existing Uses Consistent with the General Rule</a>
+      </h2>
+<p id="section-4-1">The specifications in this section all use the empty name to mean that
+nothing is specified. They differ in what they expect a consumer of the
+record to do about it, as summarised in <a href="#consistent-table" class="auto internal xref">Table 1</a>.<a href="#section-4-1" class="pilcrow">¶</a></p>
+<span id="name-fields-in-which-the-empty-n"></span><div id="consistent-table">
+<table class="center" id="table-1">
+        <caption>
+<a href="#table-1" class="selfRef">Table 1</a>:
+<a href="#name-fields-in-which-the-empty-n" class="selfRef">Fields in which the empty name means that nothing is specified</a>
+        </caption>
+<thead>
+          <tr>
+            <th class="text-left" rowspan="1" colspan="1">Field</th>
+            <th class="text-left" rowspan="1" colspan="1">Meaning of the empty name</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">SRV Target</td>
+            <td class="text-left" rowspan="1" colspan="1">The service is not available at this domain</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">MX EXCHANGE</td>
+            <td class="text-left" rowspan="1" colspan="1">The domain does not accept mail</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">SVCB TargetName, AliasMode</td>
+            <td class="text-left" rowspan="1" colspan="1">The service is not available or does not exist, but this is advisory</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">RP mbox-dname</td>
+            <td class="text-left" rowspan="1" colspan="1">No mailbox is available</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">RP txt-dname</td>
+            <td class="text-left" rowspan="1" colspan="1">There is no associated TXT record</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">NS NSDNAME</td>
+            <td class="text-left" rowspan="1" colspan="1">The child zone exists, but in a different namespace, so the nameservers for the child zone are not specified</td>
+          </tr>
+        </tbody>
+      </table>
+</div>
+<div id="srv">
+<section id="section-4.1">
+        <h3 id="name-srv">
+<a href="#section-4.1" class="section-number selfRef">4.1. </a><a href="#name-srv" class="section-name selfRef">SRV</a>
+        </h3>
+<p id="section-4.1-1"><span>[<a href="#RFC2782" class="cite xref">RFC2782</a>]</span> says that 'A Target of "." means that the service is
+decidedly not available at this domain.' A client that finds a single
+SRV record with an empty Target is expected to abandon its attempt to
+use the service. <span>[<a href="#RFC6186" class="cite xref">RFC6186</a>]</span> makes use of this to signal that
+particular mail access protocols are not supported.<a href="#section-4.1-1" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="mx">
+<section id="section-4.2">
+        <h3 id="name-mx">
+<a href="#section-4.2" class="section-number selfRef">4.2. </a><a href="#name-mx" class="section-name selfRef">MX</a>
+        </h3>
+<p id="section-4.2-1"><span>[<a href="#RFC7505" class="cite xref">RFC7505</a>]</span> defines the "null MX", an MX record with an empty EXCHANGE,
+as an indication that a domain does not accept mail. In effect, there
+is no host available to use for mail delivery. A domain that
+publishes a null MX is not permitted to publish any other MX record.
+The specification observes that the use of the empty name is modelled
+on SRV.<a href="#section-4.2-1" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="svcb-and-https-in-aliasmode">
+<section id="section-4.3">
+        <h3 id="name-svcb-and-https-in-aliasmode">
+<a href="#section-4.3" class="section-number selfRef">4.3. </a><a href="#name-svcb-and-https-in-aliasmode" class="section-name selfRef">SVCB and HTTPS in AliasMode</a>
+        </h3>
+<p id="section-4.3-1"><span><a href="https://rfc-editor.org/rfc/rfc9460#section-2.5.1" class="relref">Section 2.5.1</a> of [<a href="#RFC9460" class="cite xref">RFC9460</a>]</span> says that an empty TargetName in an
+AliasMode record indicates that the service is not available or does
+not exist. The indication is advisory, and clients are permitted to
+ignore it. The meaning is different in ServiceMode; see
+<a href="#servicemode" class="auto internal xref">Section 5.1.1</a>.<a href="#section-4.3-1" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="rp">
+<section id="section-4.4">
+        <h3 id="name-rp">
+<a href="#section-4.4" class="section-number selfRef">4.4. </a><a href="#name-rp" class="section-name selfRef">RP</a>
+        </h3>
+<p id="section-4.4-1"><span>[<a href="#RFC1183" class="cite xref">RFC1183</a>]</span> allows either field of an RP record to be empty, to
+indicate that no mailbox is available or that there is no associated
+TXT record. It also restricts additional section processing for an
+empty txt-dname. This is the earliest example of the convention in this
+section.<a href="#section-4.4-1" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="ns">
+<section id="section-4.5">
+        <h3 id="name-ns">
+<a href="#section-4.5" class="section-number selfRef">4.5. </a><a href="#name-ns" class="section-name selfRef">NS</a>
+        </h3>
+<p id="section-4.5-1"><span>[<a href="#I-D.ietf-dnsop-zone-cut-to-nowhere" class="cite xref">I-D.ietf-dnsop-zone-cut-to-nowhere</a>]</span> uses an NS RRSet that contains a
+single record with an empty NSDNAME to signal that a zone cut exists,
+without identifying any nameserver for the child zone. An NS RRSet that
+also contains other records does not have that meaning. This is a good
+example of the limits of the general rule: no nameserver is specified,
+but the child zone does exist.<a href="#section-4.5-1" class="pilcrow">¶</a></p>
+</section>
+</div>
+</section>
+</div>
+<div id="exceptions">
+<section id="section-5">
+      <h2 id="name-exceptions-to-the-general-r">
+<a href="#section-5" class="section-number selfRef">5. </a><a href="#name-exceptions-to-the-general-r" class="section-name selfRef">Exceptions to the General Rule</a>
+      </h2>
+<div id="a-default-value">
+<section id="section-5.1">
+        <h3 id="name-a-default-value">
+<a href="#section-5.1" class="section-number selfRef">5.1. </a><a href="#name-a-default-value" class="section-name selfRef">A Default Value</a>
+        </h3>
+<div id="servicemode">
+<section id="section-5.1.1">
+          <h4 id="name-svcb-and-https-in-servicemo">
+<a href="#section-5.1.1" class="section-number selfRef">5.1.1. </a><a href="#name-svcb-and-https-in-servicemo" class="section-name selfRef">SVCB and HTTPS in ServiceMode</a>
+          </h4>
+<p id="section-5.1.1-1"><span><a href="https://rfc-editor.org/rfc/rfc9460#section-2.5.2" class="relref">Section 2.5.2</a> of [<a href="#RFC9460" class="cite xref">RFC9460</a>]</span> specifies that an empty TargetName in a
+ServiceMode record stands for the owner name of the record. A host is
+specified, and the empty name is a compact way to identify it.<a href="#section-5.1.1-1" class="pilcrow">¶</a></p>
+<p id="section-5.1.1-2">The two modes of the same RRType therefore interpret an empty
+TargetName in different ways, and software has to examine the
+SvcPriority field before it can tell which applies.<a href="#section-5.1.1-2" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="minfo">
+<section id="section-5.1.2">
+          <h4 id="name-minfo">
+<a href="#section-5.1.2" class="section-number selfRef">5.1.2. </a><a href="#name-minfo" class="section-name selfRef">MINFO</a>
+          </h4>
+<p id="section-5.1.2-1"><span>[<a href="#RFC1035" class="cite xref">RFC1035</a>]</span> specifies that an empty RMAILBX field in an MINFO record
+means that the owner of the record is responsible for itself, and that
+an empty EMAILBX field means that errors are to be returned to the
+sender of the message. MINFO is described in that document as
+experimental.<a href="#section-5.1.2-1" class="pilcrow">¶</a></p>
+</section>
+</div>
+</section>
+</div>
+<div id="a-field-that-is-not-in-use">
+<section id="section-5.2">
+        <h3 id="name-a-field-that-is-not-in-use">
+<a href="#section-5.2" class="section-number selfRef">5.2. </a><a href="#name-a-field-that-is-not-in-use" class="section-name selfRef">A Field That Is Not in Use</a>
+        </h3>
+<p id="section-5.2-1">In some records another part of the RDATA indicates that a name field is
+not in use, and the empty name is a placeholder. A consumer does not
+need to interpret it.<a href="#section-5.2-1" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="section-5.2-2.1">
+            <p id="section-5.2-2.1.1">In an IPSECKEY record <span>[<a href="#RFC4025" class="cite xref">RFC4025</a>]</span>, the gateway field is written as
+"." when the gateway type is zero.<a href="#section-5.2-2.1.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-5.2-2.2">
+            <p id="section-5.2-2.2.1">In an AMTRELAY record <span>[<a href="#RFC8777" class="cite xref">RFC8777</a>]</span>, the relay field is written as "."
+when the relay type is zero.<a href="#section-5.2-2.2.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-5.2-2.3">
+            <p id="section-5.2-2.3.1">In a NAPTR record <span>[<a href="#RFC3403" class="cite xref">RFC3403</a>]</span>, the REPLACEMENT and REGEXP fields are
+mutually exclusive. Examples in that document use "." for
+REPLACEMENT when REGEXP is in use.<a href="#section-5.2-2.3.1" class="pilcrow">¶</a></p>
+</li>
+        </ul>
+<p id="section-5.2-3">This is close to the general rule in spirit, but the information is
+carried by the other field and not by the empty name.<a href="#section-5.2-3" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="fields-in-which-the-empty-name-is-not-allowed">
+<section id="section-5.3">
+        <h3 id="name-fields-in-which-the-empty-na">
+<a href="#section-5.3" class="section-number selfRef">5.3. </a><a href="#name-fields-in-which-the-empty-na" class="section-name selfRef">Fields in Which the Empty Name Is Not Allowed</a>
+        </h3>
+<ul class="normal">
+<li class="normal" id="section-5.3-1.1">
+            <p id="section-5.3-1.1.1"><span>[<a href="#RFC9567" class="cite xref">RFC9567</a>]</span> prohibits an authoritative server from sending a
+Report-Channel EDNS(0) option in which the agent domain is the empty
+name. The option is not a resource record, but the consideration is
+the same.<a href="#section-5.3-1.1.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-5.3-1.2">
+            <p id="section-5.3-1.2.1"><span>[<a href="#RFC6763" class="cite xref">RFC6763</a>]</span> prohibits the empty name in the Target of a placeholder
+SRV record used with Multicast DNS, since two devices that each
+published one would not detect that their names were in conflict.<a href="#section-5.3-1.2.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-5.3-1.3">
+            <p id="section-5.3-1.3.1"><span>[<a href="#RFC9859" class="cite xref">RFC9859</a>]</span> requires the Target of a DSYNC record to resolve to one or
+more address records. The empty name cannot meet that requirement.<a href="#section-5.3-1.3.1" class="pilcrow">¶</a></p>
+</li>
+        </ul>
+</section>
+</div>
+<div id="names">
+<section id="section-5.4">
+        <h3 id="name-fields-that-contain-names-f">
+<a href="#section-5.4" class="section-number selfRef">5.4. </a><a href="#name-fields-that-contain-names-f" class="section-name selfRef">Fields That Contain Names for Other Purposes</a>
+        </h3>
+<p id="section-5.4-1">Some fields contain a domain name because the name itself is the
+information being conveyed. An empty name in such a field is simply the
+name of the root. The general rule does not apply. For example:<a href="#section-5.4-1" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="section-5.4-2.1">
+            <p id="section-5.4-2.1.1">the Signer's Name field in an RRSIG record <span>[<a href="#RFC4034" class="cite xref">RFC4034</a>]</span> that was
+generated for the root zone;<a href="#section-5.4-2.1.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-5.4-2.2">
+            <p id="section-5.4-2.2.1">the Next Domain Name field in the last NSEC record <span>[<a href="#RFC4034" class="cite xref">RFC4034</a>]</span> in the
+root zone; and<a href="#section-5.4-2.2.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-5.4-2.3">
+            <p id="section-5.4-2.3.1">the target of a CNAME <span>[<a href="#RFC1035" class="cite xref">RFC1035</a>]</span> or DNAME <span>[<a href="#RFC6672" class="cite xref">RFC6672</a>]</span> record.<a href="#section-5.4-2.3.1" class="pilcrow">¶</a></p>
+</li>
+        </ul>
+</section>
+</div>
+</section>
+</div>
+<div id="soa">
+<section id="section-6">
+      <h2 id="name-the-empty-name-in-soa-recor">
+<a href="#section-6" class="section-number selfRef">6. </a><a href="#name-the-empty-name-in-soa-recor" class="section-name selfRef">The Empty Name in SOA Records</a>
+      </h2>
+<p id="section-6-1">No earlier specification gives a meaning for the empty name in the MNAME
+or RNAME fields of an SOA record. This section applies the general rule
+to both.<a href="#section-6-1" class="pilcrow">¶</a></p>
+<div id="mname">
+<section id="section-6.1">
+        <h3 id="name-mname">
+<a href="#section-6.1" class="section-number selfRef">6.1. </a><a href="#name-mname" class="section-name selfRef">MNAME</a>
+        </h3>
+<p id="section-6.1-1">The MNAME field identifies the server that is the primary source of data
+for a zone. An empty MNAME means that no such server is identified.
+A zone administrator <span class="bcp14">MAY</span> use an empty MNAME, for example because the
+zone does not accept Dynamic Updates <span>[<a href="#RFC2136" class="cite xref">RFC2136</a>]</span>, or because the server
+that does accept them is not intended to be found in this way.<a href="#section-6.1-1" class="pilcrow">¶</a></p>
+<p id="section-6.1-2">An empty MNAME does not mean that a zone cannot be updated. It says
+nothing about servers that a client has been configured to use, or that
+it finds using some other specified mechanism.<a href="#section-6.1-2" class="pilcrow">¶</a></p>
+<div id="update">
+<section id="section-6.1.1">
+          <h4 id="name-dynamic-update-clients">
+<a href="#section-6.1.1" class="section-number selfRef">6.1.1. </a><a href="#name-dynamic-update-clients" class="section-name selfRef">Dynamic Update Clients</a>
+          </h4>
+<p id="section-6.1.1-1"><span><a href="https://rfc-editor.org/rfc/rfc2136#section-4" class="relref">Section 4</a> of [<a href="#RFC2136" class="cite xref">RFC2136</a>]</span> describes a client that sends updates to the
+nameservers of a zone, and that uses MNAME only to decide which of those
+nameservers to try first. A client that behaves as described there and
+finds an empty MNAME will send its updates to the servers named in the
+apex NS RRSet.<a href="#section-6.1.1-1" class="pilcrow">¶</a></p>
+<p id="section-6.1.1-2">Not all clients behave that way. At least one widely used client sends
+updates to the server named in MNAME, whether or not that server appears
+in the apex NS RRSet, and does not try any other. When MNAME is empty
+it attempts to resolve addresses for the root, finds none, and sends no
+update.<a href="#section-6.1.1-2" class="pilcrow">¶</a></p>
+<p id="section-6.1.1-3">Some zone administrators already use an empty MNAME to avoid receiving
+unwanted updates. The outcome with such a client is the one they intend,
+but only because the client does not follow <span>[<a href="#RFC2136" class="cite xref">RFC2136</a>]</span>, and treats the
+empty name as the name of a host. This document specifies the same
+outcome without depending on either.<a href="#section-6.1.1-3" class="pilcrow">¶</a></p>
+<p id="section-6.1.1-4">A Dynamic Update client that finds an empty MNAME <span class="bcp14">MUST NOT</span> look up
+addresses for it, as described in <a href="#rule" class="auto internal xref">Section 3</a>. The client <span class="bcp14">SHOULD NOT</span> send
+DNS UPDATE messages for that zone to any server, including those named in
+the apex NS RRSet, unless it has been configured to use a particular
+server or has found one using some other specified mechanism.<a href="#section-6.1.1-4" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="dns-notify">
+<section id="section-6.1.2">
+          <h4 id="name-dns-notify">
+<a href="#section-6.1.2" class="section-number selfRef">6.1.2. </a><a href="#name-dns-notify" class="section-name selfRef">DNS NOTIFY</a>
+          </h4>
+<p id="section-6.1.2-1"><span>[<a href="#RFC1996" class="cite xref">RFC1996</a>]</span> describes a default set of servers to which NOTIFY messages
+are sent, which consists of the servers in the apex NS RRSet except for
+any that is also named in MNAME. An empty MNAME excludes nothing from
+that set. If the primary server for a zone is named in the apex NS RRSet
+and MNAME is empty, NOTIFY messages might be sent to the primary server
+that would otherwise have been suppressed. These are harmless, and can
+be avoided by configuring an explicit list of servers to notify.<a href="#section-6.1.2-1" class="pilcrow">¶</a></p>
+</section>
+</div>
+</section>
+</div>
+<div id="rname">
+<section id="section-6.2">
+        <h3 id="name-rname">
+<a href="#section-6.2" class="section-number selfRef">6.2. </a><a href="#name-rname" class="section-name selfRef">RNAME</a>
+        </h3>
+<p id="section-6.2-1">The RNAME field "specifies the mailbox of the person responsible for
+this zone" <span>[<a href="#RFC1035" class="cite xref">RFC1035</a>]</span>. An empty RNAME means that no responsible person
+is identified.<a href="#section-6.2-1" class="pilcrow">¶</a></p>
+<p id="section-6.2-2">This interpretation does not conflict with any other. A mailbox is
+encoded as a domain name by using the first label for the part of the
+address to the left of the "@" sign. The empty name has no such label,
+and so cannot represent a mailbox. It is also the meaning that
+<span>[<a href="#RFC1183" class="cite xref">RFC1183</a>]</span> gives to an empty mbox-dname in an RP record, which uses
+the same encoding.<a href="#section-6.2-2" class="pilcrow">¶</a></p>
+<p id="section-6.2-3">It is generally helpful for the administrator of a zone to be reachable,
+and <span>[<a href="#RFC2142" class="cite xref">RFC2142</a>]</span> strongly recommends the use of a well-known mailbox for
+this purpose. An empty RNAME is not a substitute for that. However, where
+there is nobody to contact, an empty RNAME is preferable to a mailbox
+that does not exist or that belongs to somebody else.<a href="#section-6.2-3" class="pilcrow">¶</a></p>
+</section>
+</div>
+</section>
+</div>
+<div id="updates">
+<section id="section-7">
+      <h2 id="name-updates-to-other-specificat">
+<a href="#section-7" class="section-number selfRef">7. </a><a href="#name-updates-to-other-specificat" class="section-name selfRef">Updates to Other Specifications</a>
+      </h2>
+<div id="rfc-1035">
+<section id="section-7.1">
+        <h3 id="name-rfc-1035">
+<a href="#section-7.1" class="section-number selfRef">7.1. </a><a href="#name-rfc-1035" class="section-name selfRef">RFC 1035</a>
+        </h3>
+<p id="section-7.1-1"><span><a href="https://rfc-editor.org/rfc/rfc1035#section-3.3.13" class="relref">Section 3.3.13</a> of [<a href="#RFC1035" class="cite xref">RFC1035</a>]</span> is updated to allow the MNAME and RNAME
+fields of an SOA record to contain the empty name, with the meanings
+given in <a href="#soa" class="auto internal xref">Section 6</a>.<a href="#section-7.1-1" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="rfc-2136">
+<section id="section-7.2">
+        <h3 id="name-rfc-2136">
+<a href="#section-7.2" class="section-number selfRef">7.2. </a><a href="#name-rfc-2136" class="section-name selfRef">RFC 2136</a>
+        </h3>
+<p id="section-7.2-1"><span><a href="https://rfc-editor.org/rfc/rfc2136#section-4" class="relref">Section 4</a> of [<a href="#RFC2136" class="cite xref">RFC2136</a>]</span> is updated to include the requirements for
+clients in <a href="#update" class="auto internal xref">Section 6.1.1</a>.<a href="#section-7.2-1" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="rfc-2181">
+<section id="section-7.3">
+        <h3 id="name-rfc-2181">
+<a href="#section-7.3" class="section-number selfRef">7.3. </a><a href="#name-rfc-2181" class="section-name selfRef">RFC 2181</a>
+        </h3>
+<p id="section-7.3-1"><span><a href="https://rfc-editor.org/rfc/rfc2181#section-7.3" class="relref">Section 7.3</a> of [<a href="#RFC2181" class="cite xref">RFC2181</a>]</span> says that the MNAME field "should contain the
+name of the primary (master) server for the zone". That section is
+updated to allow the field to contain the empty name instead, when no
+such server is to be identified. The advice that MNAME should not contain
+the name of the zone itself is unchanged.<a href="#section-7.3-1" class="pilcrow">¶</a></p>
+</section>
+</div>
+</section>
+</div>
+<div id="future">
+<section id="section-8">
+      <h2 id="name-advice-for-future-specifica">
+<a href="#section-8" class="section-number selfRef">8. </a><a href="#name-advice-for-future-specifica" class="section-name selfRef">Advice for Future Specifications</a>
+      </h2>
+<div id="following-the-general-rule">
+<section id="section-8.1">
+        <h3 id="name-following-the-general-rule">
+<a href="#section-8.1" class="section-number selfRef">8.1. </a><a href="#name-following-the-general-rule" class="section-name selfRef">Following the General Rule</a>
+        </h3>
+<p id="section-8.1-1">A specification that defines a name field <span class="bcp14">SHOULD</span> consider whether it is
+useful for a publisher to be able to say that nothing is specified. If
+it is, the specification <span class="bcp14">SHOULD</span> use the empty name for that purpose, and
+<span class="bcp14">SHOULD</span> describe:<a href="#section-8.1-1" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="section-8.1-2.1">
+            <p id="section-8.1-2.1.1">whether the empty name is a definitive statement that a consumer has
+to respect, as in a null MX, or a hint, as in an AliasMode SVCB
+record;<a href="#section-8.1-2.1.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-8.1-2.2">
+            <p id="section-8.1-2.2.1">what a consumer is expected to do next, and in particular whether it
+can fall back to some other way of finding a host or service; and<a href="#section-8.1-2.2.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-8.1-2.3">
+            <p id="section-8.1-2.3.1">what it means for a record with an empty name to appear in an RRSet
+with other records, or that this is not permitted.<a href="#section-8.1-2.3.1" class="pilcrow">¶</a></p>
+</li>
+        </ul>
+<p id="section-8.1-3">If it is never sensible for nothing to be specified, the specification
+<span class="bcp14">SHOULD</span> say that the empty name is not allowed, and what a consumer is to
+do if it encounters one.<a href="#section-8.1-3" class="pilcrow">¶</a></p>
+<p id="section-8.1-4">The following text is suggested as a starting point, where FIELD is the
+name of the field:<a href="#section-8.1-4" class="pilcrow">¶</a></p>
+<ul class="normal ulEmpty">
+<li class="normal ulEmpty" id="section-8.1-5.1">
+            <p id="section-8.1-5.1.1">The FIELD field MAY contain the empty name, which means that
+[no such name is specified]. This is consistent
+with the general rule in RFC XXXX. A client that finds an empty FIELD
+[does this next].<a href="#section-8.1-5.1.1" class="pilcrow">¶</a></p>
+</li>
+        </ul>
+<p id="section-8.1-6">or, if the empty name is not allowed:<a href="#section-8.1-6" class="pilcrow">¶</a></p>
+<ul class="normal ulEmpty">
+<li class="normal ulEmpty" id="section-8.1-7.1">
+            <p id="section-8.1-7.1.1">The FIELD field MUST NOT contain the empty name. A client that finds
+an empty FIELD [does this next].<a href="#section-8.1-7.1.1" class="pilcrow">¶</a></p>
+</li>
+        </ul>
+<p id="section-8.1-8">{RFC Editor: please replace XXXX throughout with the number assigned to
+this document, and remove this note.}<a href="#section-8.1-8" class="pilcrow">¶</a></p>
+<p id="section-8.1-9">A specification <span class="bcp14">SHOULD NOT</span> use some other name to indicate that nothing
+is specified. For example, <span>[<a href="#RFC9432" class="cite xref">RFC9432</a>]</span> recommends that catalog zones
+contain an NS record with the target "invalid.". A name like that looks
+like the name of a host, and software that does not recognise it will
+try to resolve it. The empty name can be recognised without a list of
+special cases.<a href="#section-8.1-9" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="departing-from-the-general-rule">
+<section id="section-8.2">
+        <h3 id="name-departing-from-the-general-">
+<a href="#section-8.2" class="section-number selfRef">8.2. </a><a href="#name-departing-from-the-general-" class="section-name selfRef">Departing from the General Rule</a>
+        </h3>
+<p id="section-8.2-1">There may be good reasons for a specification to give the empty name a
+different meaning. SVCB in ServiceMode is an example: it avoids
+repeating the owner name in a common case, and it works when the owner
+name was synthesised from a wildcard and is not known in advance.<a href="#section-8.2-1" class="pilcrow">¶</a></p>
+<p id="section-8.2-2">A specification that does this:<a href="#section-8.2-2" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="section-8.2-3.1">
+            <p id="section-8.2-3.1.1"><span class="bcp14">MUST</span> state clearly that the meaning is different from the general rule
+described in this document;<a href="#section-8.2-3.1.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-8.2-3.2">
+            <p id="section-8.2-3.2.1"><span class="bcp14">SHOULD</span> explain why the benefit justifies the exception;<a href="#section-8.2-3.2.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-8.2-3.3">
+            <p id="section-8.2-3.3.1"><span class="bcp14">SHOULD</span> consider whether the same information could be conveyed in some
+other way, such as by using a separate field or parameter; and<a href="#section-8.2-3.3.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-8.2-3.4">
+            <p id="section-8.2-3.4.1"><span class="bcp14">SHOULD</span> consider whether there is still a need to indicate that nothing
+is specified, and if so how that is to be done.<a href="#section-8.2-3.4.1" class="pilcrow">¶</a></p>
+</li>
+        </ul>
+<p id="section-8.2-4">The following text is suggested as a starting point:<a href="#section-8.2-4" class="pilcrow">¶</a></p>
+<ul class="normal ulEmpty">
+<li class="normal ulEmpty" id="section-8.2-5.1">
+            <p id="section-8.2-5.1.1">The FIELD field MAY contain the empty name, which means [something
+else]. This is different from the general rule in RFC XXXX, because
+[there is a good reason].<a href="#section-8.2-5.1.1" class="pilcrow">¶</a></p>
+</li>
+        </ul>
+<p id="section-8.2-6">For example, if this document had been available when SVCB was specified,
+the text for ServiceMode might have said:<a href="#section-8.2-6" class="pilcrow">¶</a></p>
+<ul class="normal ulEmpty">
+<li class="normal ulEmpty" id="section-8.2-7.1">
+            <p id="section-8.2-7.1.1">In ServiceMode, TargetName MAY contain the empty name, which means
+that the owner name of the record is to be used as the TargetName. This
+is different from the general rule in RFC XXXX, because the owner name
+is a common choice of target, and is not known in advance when the
+record is synthesised from a wildcard.<a href="#section-8.2-7.1.1" class="pilcrow">¶</a></p>
+</li>
+        </ul>
+<p id="section-8.2-8">A specification <span class="bcp14">SHOULD NOT</span> give the empty name different meanings in the
+same field depending on the value of some other field, since software
+that is unaware of the distinction will misinterpret one of them.<a href="#section-8.2-8" class="pilcrow">¶</a></p>
+</section>
+</div>
+</section>
+</div>
+<div id="operational-considerations">
+<section id="section-9">
+      <h2 id="name-operational-considerations">
+<a href="#section-9" class="section-number selfRef">9. </a><a href="#name-operational-considerations" class="section-name selfRef">Operational Considerations</a>
+      </h2>
+<p id="section-9-1">Software that accepts, stores, serves, transfers or displays DNS data
+needs to accept the empty name in a name field, unless the specification
+for that field prohibits it. This includes user interfaces and
+provisioning systems, which sometimes require names to have at least one
+label or to look like host names.<a href="#section-9-1" class="pilcrow">¶</a></p>
+<p id="section-9-2">Software that does not follow the general rule might look up addresses
+for the empty name. No address records exist at the root of the global
+DNS, and the resulting negative response can be cached. Most such
+queries can therefore be expected to be answered by a resolver without
+involving a root server.<a href="#section-9-2" class="pilcrow">¶</a></p>
+<p id="section-9-3">Zone administrators need to be aware that existing software might not
+interpret an empty name as described here, particularly in the fields
+discussed in <a href="#soa" class="auto internal xref">Section 6</a>. A Dynamic Update client that behaves as originally
+described in <span>[<a href="#RFC2136" class="cite xref">RFC2136</a>]</span> might respond to an empty MNAME by sending
+updates to the servers in the apex NS RRSet. An administrator who
+replaces the name of a dedicated server with an empty MNAME could see
+those servers receive updates that they did not receive before.<a href="#section-9-3" class="pilcrow">¶</a></p>
+<p id="section-9-4">A name field with an empty name can be surprising to people as well as
+to software. It is easy to misread "." as punctuation, and in a record
+with more than one such field it is easy to put it in the wrong one.
+Both of the following SOA records are syntactically valid. The first has
+an empty MNAME, and the second has an empty RNAME:<a href="#section-9-4" class="pilcrow">¶</a></p>
+<div class="alignLeft art-text artwork" id="section-9-5">
+<pre>
+example.org. 3600 IN SOA . hostmaster.example.org. (
+                           1 7200 3600 1209600 3600 )
+
+example.net. 3600 IN SOA ns1.example.net. . (
+                           1 7200 3600 1209600 3600 )
+</pre><a href="#section-9-5" class="pilcrow">¶</a>
+</div>
+</section>
+</div>
+<div id="security-considerations">
+<section id="section-10">
+      <h2 id="name-security-considerations">
+<a href="#section-10" class="section-number selfRef">10. </a><a href="#name-security-considerations" class="section-name selfRef">Security Considerations</a>
+      </h2>
+<p id="section-10-1">A statement that nothing is specified can be used to deny service. An
+attacker who can forge a response can use an empty name to convince a
+client that a service does not exist. <span><a href="https://rfc-editor.org/rfc/rfc9460#section-12" class="relref">Section 12</a> of [<a href="#RFC9460" class="cite xref">RFC9460</a>]</span>
+describes this attack on AliasMode records, and advises clients that
+might be subject to it to ignore them. An attacker in that position
+could often achieve a similar result by forging a negative response, or
+by specifying a host that does not exist. DNSSEC validation <span>[<a href="#RFC4033" class="cite xref">RFC4033</a>]</span>
+allows a client to detect all of these. Specifications that define a
+meaning for the empty name need to consider the effect of a forged one.<a href="#section-10-1" class="pilcrow">¶</a></p>
+<p id="section-10-2">Specifying nothing can also be a security improvement. The alternative
+is often to name a host that is not intended to be used. Clients that
+attempt to use it disclose information to its operator, or to whoever
+later gains control of the name. An empty name does not specify a host,
+so there is nobody to receive that information. Dynamic Update is a good
+example, since DNS UPDATE messages can contain the names and addresses
+of devices on private networks. The AS112 project operates a server
+whose name appears in MNAME for a number of reverse zones, and which
+receives mainly Dynamic Update traffic (<span><a href="https://rfc-editor.org/rfc/rfc7534#section-2.3" class="relref">Section 2.3</a> of [<a href="#RFC7534" class="cite xref">RFC7534</a>]</span>).<a href="#section-10-2" class="pilcrow">¶</a></p>
+<p id="section-10-3">An attacker who can forge an SOA record with an empty MNAME can prevent
+a client from sending updates. The same attacker could instead name a
+server of their choosing, and receive the updates.<a href="#section-10-3" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="iana-considerations">
+<section id="section-11">
+      <h2 id="name-iana-considerations">
+<a href="#section-11" class="section-number selfRef">11. </a><a href="#name-iana-considerations" class="section-name selfRef">IANA Considerations</a>
+      </h2>
+<p id="section-11-1">This document has no IANA actions.<a href="#section-11-1" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="sec-combined-references">
+<section id="section-12">
+      <h2 id="name-references">
+<a href="#section-12" class="section-number selfRef">12. </a><a href="#name-references" class="section-name selfRef">References</a>
+      </h2>
+<div id="sec-normative-references">
+<section id="section-12.1">
+        <h3 id="name-normative-references">
+<a href="#section-12.1" class="section-number selfRef">12.1. </a><a href="#name-normative-references" class="section-name selfRef">Normative References</a>
+        </h3>
+<dl class="references">
+<dt id="RFC1035">[RFC1035]</dt>
+        <dd>
+<span class="refAuthor">Mockapetris, P.</span>, <span class="refTitle">"Domain names - implementation and specification"</span>, <span class="seriesInfo">STD 13</span>, <span class="seriesInfo">RFC 1035</span>, <span class="seriesInfo">DOI 10.17487/RFC1035</span>, <time datetime="1987-11" class="refDate">November 1987</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc1035">https://www.rfc-editor.org/rfc/rfc1035</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC2119">[RFC2119]</dt>
+        <dd>
+<span class="refAuthor">Bradner, S.</span>, <span class="refTitle">"Key words for use in RFCs to Indicate Requirement Levels"</span>, <span class="seriesInfo">BCP 14</span>, <span class="seriesInfo">RFC 2119</span>, <span class="seriesInfo">DOI 10.17487/RFC2119</span>, <time datetime="1997-03" class="refDate">March 1997</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc2119">https://www.rfc-editor.org/rfc/rfc2119</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC2136">[RFC2136]</dt>
+        <dd>
+<span class="refAuthor">Vixie, P., Ed.</span>, <span class="refAuthor">Thomson, S.</span>, <span class="refAuthor">Rekhter, Y.</span>, and <span class="refAuthor">J. Bound</span>, <span class="refTitle">"Dynamic Updates in the Domain Name System (DNS UPDATE)"</span>, <span class="seriesInfo">RFC 2136</span>, <span class="seriesInfo">DOI 10.17487/RFC2136</span>, <time datetime="1997-04" class="refDate">April 1997</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc2136">https://www.rfc-editor.org/rfc/rfc2136</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC2181">[RFC2181]</dt>
+        <dd>
+<span class="refAuthor">Elz, R.</span> and <span class="refAuthor">R. Bush</span>, <span class="refTitle">"Clarifications to the DNS Specification"</span>, <span class="seriesInfo">RFC 2181</span>, <span class="seriesInfo">DOI 10.17487/RFC2181</span>, <time datetime="1997-07" class="refDate">July 1997</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc2181">https://www.rfc-editor.org/rfc/rfc2181</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC8174">[RFC8174]</dt>
+        <dd>
+<span class="refAuthor">Leiba, B.</span>, <span class="refTitle">"Ambiguity of Uppercase vs Lowercase in RFC 2119 Key Words"</span>, <span class="seriesInfo">BCP 14</span>, <span class="seriesInfo">RFC 8174</span>, <span class="seriesInfo">DOI 10.17487/RFC8174</span>, <time datetime="2017-05" class="refDate">May 2017</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc8174">https://www.rfc-editor.org/rfc/rfc8174</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC9499">[RFC9499]</dt>
+      <dd>
+<span class="refAuthor">Hoffman, P.</span> and <span class="refAuthor">K. Fujiwara</span>, <span class="refTitle">"DNS Terminology"</span>, <span class="seriesInfo">BCP 219</span>, <span class="seriesInfo">RFC 9499</span>, <span class="seriesInfo">DOI 10.17487/RFC9499</span>, <time datetime="2024-03" class="refDate">March 2024</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc9499">https://www.rfc-editor.org/rfc/rfc9499</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+</dl>
+</section>
+</div>
+<div id="sec-informative-references">
+<section id="section-12.2">
+        <h3 id="name-informative-references">
+<a href="#section-12.2" class="section-number selfRef">12.2. </a><a href="#name-informative-references" class="section-name selfRef">Informative References</a>
+        </h3>
+<dl class="references">
+<dt id="I-D.ietf-dnsop-zone-cut-to-nowhere">[I-D.ietf-dnsop-zone-cut-to-nowhere]</dt>
+        <dd>
+<span class="refAuthor">Abley, J.</span>, <span class="refAuthor">Hardaker, W.</span>, and <span class="refAuthor">W. Kumari</span>, <span class="refTitle">"Signalling a Zone Cut to Nowhere in the DNS"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-ietf-dnsop-zone-cut-to-nowhere-00</span>, <time datetime="2026-09-24" class="refDate">24 September 2026</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-ietf-dnsop-zone-cut-to-nowhere-00">https://datatracker.ietf.org/doc/html/draft-ietf-dnsop-zone-cut-to-nowhere-00</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="I-D.jabley-dnsop-missing-mname">[I-D.jabley-dnsop-missing-mname]</dt>
+        <dd>
+<span class="refAuthor">Abley, J.</span> and <span class="refAuthor">P. Thomassen</span>, <span class="refTitle">"Indicating Non-Availability of Dynamic Updates in the DNS"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-jabley-dnsop-missing-mname-01</span>, <time datetime="2025-06-18" class="refDate">18 June 2025</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-jabley-dnsop-missing-mname-01">https://datatracker.ietf.org/doc/html/draft-jabley-dnsop-missing-mname-01</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC1183">[RFC1183]</dt>
+        <dd>
+<span class="refAuthor">Everhart, C.</span>, <span class="refAuthor">Mamakos, L.</span>, <span class="refAuthor">Ullmann, R.</span>, and <span class="refAuthor">P. Mockapetris, Ed.</span>, <span class="refTitle">"New DNS RR Definitions"</span>, <span class="seriesInfo">RFC 1183</span>, <span class="seriesInfo">DOI 10.17487/RFC1183</span>, <time datetime="1990-10" class="refDate">October 1990</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc1183">https://www.rfc-editor.org/rfc/rfc1183</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC1996">[RFC1996]</dt>
+        <dd>
+<span class="refAuthor">Vixie, P.</span>, <span class="refTitle">"A Mechanism for Prompt Notification of Zone Changes (DNS NOTIFY)"</span>, <span class="seriesInfo">RFC 1996</span>, <span class="seriesInfo">DOI 10.17487/RFC1996</span>, <time datetime="1996-08" class="refDate">August 1996</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc1996">https://www.rfc-editor.org/rfc/rfc1996</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC2142">[RFC2142]</dt>
+        <dd>
+<span class="refAuthor">Crocker, D.</span>, <span class="refTitle">"Mailbox Names for Common Services, Roles and Functions"</span>, <span class="seriesInfo">RFC 2142</span>, <span class="seriesInfo">DOI 10.17487/RFC2142</span>, <time datetime="1997-05" class="refDate">May 1997</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc2142">https://www.rfc-editor.org/rfc/rfc2142</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC2782">[RFC2782]</dt>
+        <dd>
+<span class="refAuthor">Gulbrandsen, A.</span>, <span class="refAuthor">Vixie, P.</span>, and <span class="refAuthor">L. Esibov</span>, <span class="refTitle">"A DNS RR for specifying the location of services (DNS SRV)"</span>, <span class="seriesInfo">RFC 2782</span>, <span class="seriesInfo">DOI 10.17487/RFC2782</span>, <time datetime="2000-02" class="refDate">February 2000</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc2782">https://www.rfc-editor.org/rfc/rfc2782</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC3403">[RFC3403]</dt>
+        <dd>
+<span class="refAuthor">Mealling, M.</span>, <span class="refTitle">"Dynamic Delegation Discovery System (DDDS) Part Three: The Domain Name System (DNS) Database"</span>, <span class="seriesInfo">RFC 3403</span>, <span class="seriesInfo">DOI 10.17487/RFC3403</span>, <time datetime="2002-10" class="refDate">October 2002</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc3403">https://www.rfc-editor.org/rfc/rfc3403</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC4025">[RFC4025]</dt>
+        <dd>
+<span class="refAuthor">Richardson, M.</span>, <span class="refTitle">"A Method for Storing IPsec Keying Material in DNS"</span>, <span class="seriesInfo">RFC 4025</span>, <span class="seriesInfo">DOI 10.17487/RFC4025</span>, <time datetime="2005-03" class="refDate">March 2005</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc4025">https://www.rfc-editor.org/rfc/rfc4025</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC4033">[RFC4033]</dt>
+        <dd>
+<span class="refAuthor">Arends, R.</span>, <span class="refAuthor">Austein, R.</span>, <span class="refAuthor">Larson, M.</span>, <span class="refAuthor">Massey, D.</span>, and <span class="refAuthor">S. Rose</span>, <span class="refTitle">"DNS Security Introduction and Requirements"</span>, <span class="seriesInfo">RFC 4033</span>, <span class="seriesInfo">DOI 10.17487/RFC4033</span>, <time datetime="2005-03" class="refDate">March 2005</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc4033">https://www.rfc-editor.org/rfc/rfc4033</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC4034">[RFC4034]</dt>
+        <dd>
+<span class="refAuthor">Arends, R.</span>, <span class="refAuthor">Austein, R.</span>, <span class="refAuthor">Larson, M.</span>, <span class="refAuthor">Massey, D.</span>, and <span class="refAuthor">S. Rose</span>, <span class="refTitle">"Resource Records for the DNS Security Extensions"</span>, <span class="seriesInfo">RFC 4034</span>, <span class="seriesInfo">DOI 10.17487/RFC4034</span>, <time datetime="2005-03" class="refDate">March 2005</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc4034">https://www.rfc-editor.org/rfc/rfc4034</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC6186">[RFC6186]</dt>
+        <dd>
+<span class="refAuthor">Daboo, C.</span>, <span class="refTitle">"Use of SRV Records for Locating Email Submission/Access Services"</span>, <span class="seriesInfo">RFC 6186</span>, <span class="seriesInfo">DOI 10.17487/RFC6186</span>, <time datetime="2011-03" class="refDate">March 2011</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc6186">https://www.rfc-editor.org/rfc/rfc6186</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC6672">[RFC6672]</dt>
+        <dd>
+<span class="refAuthor">Rose, S.</span> and <span class="refAuthor">W. Wijngaards</span>, <span class="refTitle">"DNAME Redirection in the DNS"</span>, <span class="seriesInfo">RFC 6672</span>, <span class="seriesInfo">DOI 10.17487/RFC6672</span>, <time datetime="2012-06" class="refDate">June 2012</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc6672">https://www.rfc-editor.org/rfc/rfc6672</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC6763">[RFC6763]</dt>
+        <dd>
+<span class="refAuthor">Cheshire, S.</span> and <span class="refAuthor">M. Krochmal</span>, <span class="refTitle">"DNS-Based Service Discovery"</span>, <span class="seriesInfo">RFC 6763</span>, <span class="seriesInfo">DOI 10.17487/RFC6763</span>, <time datetime="2013-02" class="refDate">February 2013</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc6763">https://www.rfc-editor.org/rfc/rfc6763</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC7505">[RFC7505]</dt>
+        <dd>
+<span class="refAuthor">Levine, J.</span> and <span class="refAuthor">M. Delany</span>, <span class="refTitle">"A "Null MX" No Service Resource Record for Domains That Accept No Mail"</span>, <span class="seriesInfo">RFC 7505</span>, <span class="seriesInfo">DOI 10.17487/RFC7505</span>, <time datetime="2015-06" class="refDate">June 2015</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc7505">https://www.rfc-editor.org/rfc/rfc7505</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC7534">[RFC7534]</dt>
+        <dd>
+<span class="refAuthor">Abley, J.</span> and <span class="refAuthor">W. Sotomayor</span>, <span class="refTitle">"AS112 Nameserver Operations"</span>, <span class="seriesInfo">RFC 7534</span>, <span class="seriesInfo">DOI 10.17487/RFC7534</span>, <time datetime="2015-05" class="refDate">May 2015</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc7534">https://www.rfc-editor.org/rfc/rfc7534</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC8777">[RFC8777]</dt>
+        <dd>
+<span class="refAuthor">Holland, J.</span>, <span class="refTitle">"DNS Reverse IP Automatic Multicast Tunneling (AMT) Discovery"</span>, <span class="seriesInfo">RFC 8777</span>, <span class="seriesInfo">DOI 10.17487/RFC8777</span>, <time datetime="2020-04" class="refDate">April 2020</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc8777">https://www.rfc-editor.org/rfc/rfc8777</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC9432">[RFC9432]</dt>
+        <dd>
+<span class="refAuthor">van Dijk, P.</span>, <span class="refAuthor">Peltan, L.</span>, <span class="refAuthor">Surý, O.</span>, <span class="refAuthor">Toorop, W.</span>, <span class="refAuthor">Monshouwer, C.R.</span>, <span class="refAuthor">Thomassen, P.</span>, and <span class="refAuthor">A. Sargsyan</span>, <span class="refTitle">"DNS Catalog Zones"</span>, <span class="seriesInfo">RFC 9432</span>, <span class="seriesInfo">DOI 10.17487/RFC9432</span>, <time datetime="2023-07" class="refDate">July 2023</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc9432">https://www.rfc-editor.org/rfc/rfc9432</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC9460">[RFC9460]</dt>
+        <dd>
+<span class="refAuthor">Schwartz, B.</span>, <span class="refAuthor">Bishop, M.</span>, and <span class="refAuthor">E. Nygren</span>, <span class="refTitle">"Service Binding and Parameter Specification via the DNS (SVCB and HTTPS Resource Records)"</span>, <span class="seriesInfo">RFC 9460</span>, <span class="seriesInfo">DOI 10.17487/RFC9460</span>, <time datetime="2023-11" class="refDate">November 2023</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc9460">https://www.rfc-editor.org/rfc/rfc9460</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC9567">[RFC9567]</dt>
+        <dd>
+<span class="refAuthor">Arends, R.</span> and <span class="refAuthor">M. Larson</span>, <span class="refTitle">"DNS Error Reporting"</span>, <span class="seriesInfo">RFC 9567</span>, <span class="seriesInfo">DOI 10.17487/RFC9567</span>, <time datetime="2024-04" class="refDate">April 2024</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc9567">https://www.rfc-editor.org/rfc/rfc9567</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC9859">[RFC9859]</dt>
+      <dd>
+<span class="refAuthor">Stenstam, J.</span>, <span class="refAuthor">Thomassen, P.</span>, and <span class="refAuthor">J. Levine</span>, <span class="refTitle">"Generalized DNS Notifications"</span>, <span class="seriesInfo">RFC 9859</span>, <span class="seriesInfo">DOI 10.17487/RFC9859</span>, <time datetime="2025-09" class="refDate">September 2025</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc9859">https://www.rfc-editor.org/rfc/rfc9859</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+</dl>
+</section>
+</div>
+</section>
+</div>
+<div id="change-history">
+<section id="appendix-A">
+      <h2 id="name-change-history">
+<a href="#appendix-A" class="section-number selfRef">Appendix A. </a><a href="#name-change-history" class="section-name selfRef">Change History</a>
+      </h2>
+<p id="appendix-A-1">This section is intended to be removed before publication.<a href="#appendix-A-1" class="pilcrow">¶</a></p>
+<div id="draft-jabley-dnsop-empty-name-00">
+<section id="appendix-A.1">
+        <h3 id="name-draft-jabley-dnsop-empty-na">
+<a href="#appendix-A.1" class="section-number selfRef">A.1. </a><a href="#name-draft-jabley-dnsop-empty-na" class="section-name selfRef">draft-jabley-dnsop-empty-name-00</a>
+        </h3>
+<p id="appendix-A.1-1">This document replaces <span>[<a href="#I-D.jabley-dnsop-missing-mname" class="cite xref">I-D.jabley-dnsop-missing-mname</a>]</span>, which was
+first published in 2008, revised in 2025, and described the use of an
+empty MNAME only. The scope is now the use of the empty name in
+resource record data in general.<a href="#appendix-A.1-1" class="pilcrow">¶</a></p>
+<p id="appendix-A.1-2">The specification of an empty MNAME has been retained, with some changes.
+An empty MNAME now means that no server is identified, and not that the
+zone does not support Dynamic Update. Clients are advised not to send
+updates to the servers in the apex NS RRSet instead, which the earlier
+document did not address. The example SOA record in the earlier document
+had the MNAME and RNAME fields in the wrong order.<a href="#appendix-A.1-2" class="pilcrow">¶</a></p>
+<p id="appendix-A.1-3">A specification of an empty RNAME has been added.<a href="#appendix-A.1-3" class="pilcrow">¶</a></p>
+<p id="appendix-A.1-4">The summary of existing uses of the empty name includes those that were
+collected in <span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-dnsop-zone-cut-to-nowhere-00#section-8" class="relref">Section 8</a> of [<a href="#I-D.ietf-dnsop-zone-cut-to-nowhere" class="cite xref">I-D.ietf-dnsop-zone-cut-to-nowhere</a>]</span>.<a href="#appendix-A.1-4" class="pilcrow">¶</a></p>
+</section>
+</div>
+</section>
+</div>
+<div id="acknowledgments">
+<section id="appendix-B">
+      <h2 id="name-acknowledgments">
+<a href="#name-acknowledgments" class="section-name selfRef">Acknowledgments</a>
+      </h2>
+<p id="appendix-B-1">This document includes ideas from an earlier one by the same authors,
+<span>[<a href="#I-D.jabley-dnsop-missing-mname" class="cite xref">I-D.jabley-dnsop-missing-mname</a>]</span>. Raffaele Sommese provided
+measurements of the use of an empty MNAME for that document. The general rule was also prompted by work on
+<span>[<a href="#I-D.ietf-dnsop-zone-cut-to-nowhere" class="cite xref">I-D.ietf-dnsop-zone-cut-to-nowhere</a>]</span> by Joe Abley, Wes Hardaker and
+Warren Kumari.<a href="#appendix-B-1" class="pilcrow">¶</a></p>
+<p id="appendix-B-2">Mark Andrews pointed out the difference between the specified and
+observed behaviour of Dynamic Update clients in 2008. It has taken a
+while to write it down.<a href="#appendix-B-2" class="pilcrow">¶</a></p>
+<p id="appendix-B-3">This document was prepared with the help of an AI tool. Claude Code
+(Claude Opus 5.6, Anthropic) was used to explore ideas, to research
+prior work, to check statements about other documents, and to check the
+document for internal consistency. The text was written and edited by the
+authors and by the tool, and it is difficult to assess precisely how much
+each contributed. The authors reviewed the final text and are responsible
+for its content.<a href="#appendix-B-3" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="authors-addresses">
+<section id="appendix-C">
+      <h2 id="name-authors-addresses">
+<a href="#name-authors-addresses" class="section-name selfRef">Authors' Addresses</a>
+      </h2>
+<address class="vcard">
+        <div dir="auto" class="left"><span class="fn nameRole">Joe Abley</span></div>
+<div dir="auto" class="left"><span class="org">Cloudflare</span></div>
+<div class="email">
+<span>Email:</span>
+<a href="mailto:jabley@cloudflare.com" class="email">jabley@cloudflare.com</a>
+</div>
+</address>
+<address class="vcard">
+        <div dir="auto" class="left"><span class="fn nameRole">Peter Thomassen</span></div>
+<div dir="auto" class="left"><span class="org">deSEC, Secure Systems Engineering</span></div>
+<div class="email">
+<span>Email:</span>
+<a href="mailto:peter@desec.io" class="email">peter@desec.io</a>
+</div>
+</address>
+</section>
+</div>
+<script>const toc = document.getElementById("toc");
+toc.querySelector("h2").addEventListener("click", e => {
+  toc.classList.toggle("active");
+});
+toc.querySelector("nav").addEventListener("click", e => {
+  toc.classList.remove("active");
+});
+</script>
+</body>
+</html>
